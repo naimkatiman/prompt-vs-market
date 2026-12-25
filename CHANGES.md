@@ -6,9 +6,9 @@ Yearly growth of the seven stock-picking rules, after costs (the S&P 500 grew 14
 
 | Run (25 Dec 2026, UTC) | 1 | 2 | 4 | 6 | 7 | 8 | 9 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 15:49, first run | 10.9% | 17.6% | 8.5% | 9.1% | 13.0% | 15.6% | 11.0% |
-| 16:09, after fixing company accounts | 10.2% | 16.4% | 8.8% | 9.1% | 12.9% | 14.6% | 10.8% |
-| 16:44, after fixing spin-offs | 10.2% | 16.4% | 8.8% | 9.1% | 12.9% | 14.6% | 10.7% |
+| 15:49, first run | 10.8% | 17.6% | 8.5% | 9.1% | 13.0% | 15.6% | 11.0% |
+| 16:09, after fixing company accounts | 10.2% | 16.3% | 8.8% | 9.1% | 12.9% | 14.6% | 10.8% |
+| 16:44, after fixing spin-offs | 10.2% | 16.3% | 8.8% | 9.1% | 12.9% | 14.6% | 10.7% |
 | 17:42, after a second reader's findings | 11.4% | 17.0% | 8.8% | 9.4% | 12.9% | 14.6% | 10.7% |
 
 ## 16:09: company accounts

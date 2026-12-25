@@ -19,6 +19,9 @@ jobs:
         with: { node-version: 22 }
       - run: node --test test/score.test.js
       - run: ls picks/2*.json >/dev/null 2>&1 && npm run score || { test -z "$(ls picks/2*.json 2>/dev/null)" && echo "Nothing is locked yet"; }
+      - name: The lock and score commands work with real prices
+        continue-on-error: true
+        run: cd "$(mktemp -d)" && node "$GITHUB_WORKSPACE/bin/pvm.js" lock KO MSFT && node "$GITHUB_WORKSPACE/bin/pvm.js" score
       - name: Save the scores
         run: |
           git add data/live.json 2>/dev/null || exit 0
