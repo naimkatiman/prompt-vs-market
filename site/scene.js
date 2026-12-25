@@ -205,7 +205,8 @@ export function hall(canvas, { calm = false, full = false, onLand, onFrame } = {
         }
       })
     let want = 0,
-      top = 0
+      top = 0,
+      ready = 0
     return {
       meshes,
       get landed() {
@@ -219,23 +220,28 @@ export function hall(canvas, { calm = false, full = false, onLand, onFrame } = {
         let moving = false,
           hits = 0,
           reach = 0
-        const waiting = Math.max(1, want - top),
-          pace = Math.min(9, 2.6 + waiting * 0.09),
-          gap = 0.5 / waiting
+        // Each coin falls for a third of a second. How many are let go each second depends on how many wait.
+        const waiting = want - top
+        ready = waiting > 0 ? Math.min(ready + dt * Math.max(16, waiting / 1.3), 6) : 0
         for (let k = 0; k < most; k++) {
           const was = there[k]
           if (k >= want && !was) break
           let now = was
           if (k < want) {
-            if (was < 1 && (calm || k === 0 || there[k - 1] > gap)) now = calm ? 1 : Math.min(1, was + dt * pace)
+            if (calm) now = 1
+            else if (was) now = Math.min(1, was + dt * 3)
+            else if (ready >= 1) {
+              ready--
+              now = 0.02
+            }
           } else now = calm ? 0 : Math.max(0, was - dt * 7)
           if (now !== was) {
             there[k] = now
             moving = true
             if (now === 1 && was < 1) hits++
             const q = spots[k],
-              size = Math.min(1, now * 5) || 0.0001
-            M.compose(P.set(q.x, q.y + 0.75 * (1 - now * now), q.z), q.way, S.setScalar(size))
+              size = Math.min(1, now * 8) || 0.0001
+            M.compose(P.set(q.x, q.y + 0.7 * (1 - now * now), q.z), q.way, S.setScalar(size))
             meshes[0].setMatrixAt(k, M)
           } else if (k < want && now < 1) moving = true
           if (now > 0) reach = k + 1

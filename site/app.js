@@ -374,7 +374,7 @@ function follow(canvas, on) {
   const stops = $$('[data-stop]')
   let marks = [],
     ticking = false
-  const narrow = matchMedia('(max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 1/1)'),
+  const narrow = matchMedia('(max-width: 1100px) and (max-aspect-ratio: 1/1)'),
     phone = () => narrow.matches
   // Each stop has a stretch of the page where the camera stands still, from y0 to y1. Between stretches it walks.
   const measure = () => {
