@@ -187,6 +187,7 @@ export function hall(canvas, { calm = false, full = false, onSide } = {}) {
       }
     }
     stand(shown)
+    for (const s of scales) if (s.parts[1]) s.parts[1].g.visible = Math.abs(s.z - camera.position.z) < 13 // far reflections are lost in the dark anyway
     gl.render(scene, camera)
     seen++
     if (busy) requestAnimationFrame(frame)

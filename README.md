@@ -15,7 +15,7 @@ What $10,000 became from 2012-01-03 to 2026-11-30, after trading costs:
 |---|---:|---:|---|
 | 1. Stock screener | $42,701 | $74,105 (S&P 500) | Lost to the market |
 | 2. Cash flow valuation | $95,655 | $74,105 (S&P 500) | Ahead, but not proven |
-| 3. Risk report | $8,484 | $8,204 (left alone) | Did its job |
+| 3. Risk report | $9,013 | $8,799 (left alone) | Did its job |
 | 4. Earnings preview | $35,367 | $74,105 (S&P 500) | Lost to the market |
 | 5. Portfolio builder | $37,248 | $38,688 (60/40 mix) | No better than a plain mix |
 | 6. Chart reader | $36,513 | $74,105 (S&P 500) | Lost to the market |

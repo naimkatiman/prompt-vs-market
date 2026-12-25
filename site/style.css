@@ -72,7 +72,7 @@ section { position: relative }
 .race .now { stroke: var(--ink); stroke-width: 1; opacity: .55 }
 .race input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; margin: 0 }
 .race:has(input:focus-visible) { outline: 2px solid var(--brass-lit); outline-offset: 6px; border-radius: 6px }
-.read { display: grid; grid-template-columns: auto 1fr 1fr; gap: 2px 14px; align-items: baseline; font-variant-numeric: tabular-nums; font-size: .95rem; margin-top: 4px }
+.read { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; white-space: nowrap; gap: 2px 14px; align-items: baseline; font-variant-numeric: tabular-nums; font-size: .95rem; margin-top: 4px }
 .read output { color: var(--ink); font-weight: 600 }
 .read span { color: var(--soft) }
 .read .m::before, .read .o::before { content: ''; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--brass); vertical-align: 4px; margin-right: 7px }
@@ -127,7 +127,7 @@ code { font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--i
 .links { margin-top: 12px }
 footer { position: relative; z-index: 1; background: var(--night); color: var(--soft); font-size: .92rem; padding: 26px clamp(20px, 5vw, 72px) 44px; border-top: 1px solid var(--line) }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
   :root { font-size: 16.5px; --band: 42svh }
   nav a:nth-child(2) { display: none }
   .name { font-size: 1.12rem } nav a { padding: 10px 8px }
@@ -135,15 +135,16 @@ footer { position: relative; z-index: 1; background: var(--night); color: var(--
   .is3d { scroll-padding-top: calc(var(--band) + 8px) }
   .is3d canvas#hall { height: var(--band); z-index: 2; box-shadow: 0 10px 24px 4px var(--night); transition: opacity .35s, visibility .35s }
   .is3d.insheet canvas#hall { opacity: 0; visibility: hidden }
-  .is3d header::before { bottom: -8px; background: linear-gradient(var(--night), transparent) }
+  .is3d header::before { bottom: -14px; background: linear-gradient(var(--night) 30%, rgba(13, 21, 32, .72) 70%, transparent) }
   .is3d.insheet header::before { background: var(--night) }
   .is3d .hero { min-height: 0; padding-top: calc(var(--band) + 26px); padding-bottom: 60px }
   .is3d .hero::before { display: none }
   .is3d .station { min-height: 0; padding: 0 10px 30svh }
   .is3d .sheet { scroll-margin-top: calc(0px - var(--band) + 50px) }
-  .card { width: 100%; background: var(--card) }
+  .station, .station.right, .station.centre { justify-content: center }
+  .card { width: min(100%, 620px); background: var(--card) }
   .race { height: 150px }
-  .read { grid-template-columns: 1fr 1fr } .read output { grid-column: 1 / -1 }
+  .read { justify-content: start; column-gap: 20px } .read output { grid-column: 1 / -1 }
   .checks { grid-template-columns: 1fr }
   .versus { justify-self: stretch } .versus button { flex: 1; padding: 0 6px }
   .locks tbody td:nth-child(2) { color: var(--soft) } .locks tbody tr { gap: 2px 10px }

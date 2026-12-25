@@ -52,16 +52,16 @@ function draw(st) {
   st.pic.replaceChildren()
   const ticks = st.s.worst ? [6000, 7000, 8000, 9000, 10000] : [5e3, 1e4, 2e4, 4e4, 8e4, 16e4, 32e4]
   for (const t of ticks) if (Math.log(t) >= lo && Math.log(t) <= hi) st.pic.append(svg('path', { d: `M${L} ${y(t)}H${W - R}`, class: 'grid' }), svg('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, `$${t / 1000}K`))
-  const label = i => st.s.labels[i].slice(0, 4)
+  const label = i => (st.s.worst && i === a.length - 1 ? 'Typical' : st.s.labels[i].slice(0, 4))
   st.pic.append(svg('text', { x: L, y: H - 4 }, label(0)), svg('text', { x: W - R, y: H - 4, 'text-anchor': 'end' }, label(a.length - 1)))
-  const line = v => v.map((q, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(q).toFixed(1)}`).join('')
+  const line = v => (st.s.worst ? v.slice(0, -1) : v).map((q, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(q).toFixed(1)}`).join('')
   st.pic.append(svg('path', { d: line(b), class: 'l other' }), svg('path', { d: line(a), class: 'l mine' }))
   st.now = svg('path', { class: 'now' }); st.dotB = svg('circle', { r: 5, class: 'other' }); st.dotA = svg('circle', { r: 5, class: 'mine' })
   st.pic.append(st.now, st.dotB, st.dotA)
 }
 function show(st, i) {
   st.at = i
-  const a = st.s.mine[i], b = rival(st)[i], when = st.s.labels[i].length > 4 ? monthName(st.s.labels[i]) : st.s.labels[i]
+  const a = st.s.mine[i], b = rival(st)[i], when = /^\d{4}-/.test(st.s.labels[i]) ? monthName(st.s.labels[i]) : st.s.labels[i]
   st.slider.value = i
   st.slider.setAttribute('aria-valuetext', `${when}: prompt ${money(a)}, ${rivalName(st)} ${money(b)}`)
   st.now.setAttribute('d', `M${st.x(i)} 8V${st.box.clientHeight - 20}`)
@@ -81,6 +81,7 @@ function sweep(st) {
 }
 const drawAll = () => state.forEach(st => { draw(st); show(st, st.at) })
 drawAll()
+{ let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; drawAll() } }) }
 
 // ---- the cost dial changes every number in the table, with the same sum the tests use
 for (const input of $$('.dial input')) input.onchange = () => {
@@ -113,7 +114,7 @@ if ($('#live')) liveScores()
 
 // ---- 3D, only where it can run, and only after the words are on screen
 const wants = !new URLSearchParams(location.search).has('flat') && (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2') } catch { return false } })()
-if (!wants) root.classList.add('no3d')
+if (!wants) { root.classList.add('no3d'); drawAll() }
 else {
   try {
     await document.fonts.load('700 40px Bodoni')
@@ -126,15 +127,15 @@ else {
     drawAll()
     follow(canvas)
     ready = true
-    canvas.addEventListener('webglcontextlost', () => { root.classList.replace('is3d', 'no3d'); hall3d.stop(); hall3d = null })
-  } catch (e) { console.warn('3D is off:', e.message); hall3d = null; root.classList.remove('is3d'); root.classList.add('no3d') }
+    canvas.addEventListener('webglcontextlost', () => { root.classList.replace('is3d', 'no3d'); hall3d = null; drawAll() })
+  } catch (e) { console.warn('3D is off:', e.message); hall3d = null; root.classList.remove('is3d'); root.classList.add('no3d'); drawAll() }
 }
 globalThis.__hall = hall3d
 
 function follow(canvas) {
   const stops = $$('[data-stop]')
   let marks = [], ticking = false
-  const phone = () => innerWidth <= 760
+  const narrow = matchMedia('(max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 1/1)'), phone = () => narrow.matches
   // Each stop has a stretch of the page where the camera stands still, from y0 to y1. Between stretches it walks.
   const measure = () => {
     const band = canvas.clientHeight
@@ -147,6 +148,7 @@ function follow(canvas) {
   }
   const place = () => {
     ticking = false
+    if (!hall3d) return
     const y = scrollY
     let i = marks.findIndex(m => m.y1 >= y)
     if (i < 0) i = marks.length - 1
@@ -160,9 +162,8 @@ function follow(canvas) {
   }
   const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(place) } }
   addEventListener('scroll', ask, { passive: true })
-  let w = innerWidth
   const size = () => { hall3d.resize(); measure(); ask() }
-  addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; drawAll() } size() })
+  addEventListener('resize', () => { if (hall3d) size() })
   new ResizeObserver(() => { measure(); ask() }).observe(document.body)
   size()
 

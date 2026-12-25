@@ -9,7 +9,7 @@ export const points = (x, d = 1) => { const v = Math.abs(x * 100).toFixed(d); re
 export const monthName = m => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m.slice(5, 7) - 1] + ' ' + m.slice(0, 4)
 export const yearly = p => (p.at(-1) / START) ** (12 / p.length) - 1
 
-const compound = (rows, k) => { let v = START; return rows.map(y => (v = START * (1 + y[k]))) }
+const middle = a => { const b = [...a].sort((x, y) => x - y), n = b.length; return (b[(n - 1) >> 1] + b[n >> 1]) / 2 }
 
 // Everything the page shows about one prompt, from the saved results.
 export function station(info, r, cost = r.cost) {
@@ -22,8 +22,9 @@ export function station(info, r, cost = r.cost) {
     const m = r.portfolio.short
     return { id, labels: r.months, mine: path(m.main.g, m.main.t, cost), market: path(m.plain.g, m.plain.t, cost), other: 'a plain 60/40 mix', otherShort: '60/40 mix', data: r.portfolio }
   }
-  const years = r.risk[0].years
-  return { id, labels: years.map(y => y.from.slice(0, 4)), mine: compound(years, 'after'), market: compound(years, 'before'), other: 'the portfolio left alone', otherShort: 'left alone', data: years, worst: true }
+  // One value for each year, and a last one for the typical (middle) year. That last one is where the scale rests.
+  const years = r.risk[0].years, kept = k => { const v = years.map(y => START * (1 + y[k])); return [...v, middle(v)] }
+  return { id, labels: [...years.map(y => y.from.slice(0, 4)), 'Typical year'], mine: kept('after'), market: kept('before'), other: 'the portfolio left alone', otherShort: 'left alone', data: years, worst: true }
 }
 
 export function verdict(info, r) {
