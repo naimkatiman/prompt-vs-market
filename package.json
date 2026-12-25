@@ -1,0 +1,17 @@
+{
+  "name": "prompt-vs-market",
+  "version": "0.1.0",
+  "description": "Nine viral 'Wall Street' stock prompts, turned into fixed rules and weighed against the market.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "download": "node engine/download.js",
+    "backtest": "node engine/run.js",
+    "score": "node engine/score.js",
+    "selftest": "node engine/selftest.js",
+    "build": "node scripts/build.js",
+    "start": "node scripts/serve.js"
+  }
+}

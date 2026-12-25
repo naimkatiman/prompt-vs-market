@@ -1,0 +1,90 @@
+{
+  "rulesFixed": "2026-12-25",
+  "prompts": [
+    {
+      "id": 1, "short": "Stock screener", "title": "A Goldman Sachs-Level Stock Screener", "kind": "picks",
+      "asks": "Act as a bank's senior analyst and list the ten stocks that best fit me, with a price target and a stop.",
+      "rule": "Among S&P 500 companies that make a profit and are cheaper than half their sector on price to earnings, rank six things equally: earnings for the price, sales growth over up to five years, low debt, an affordable dividend, profit margin over three years, and a calm share price. Hold the top ten for 12 months. A quarter of the money is picked again every three months.",
+      "covers": [
+        ["Price to earnings against the sector", "yes"], ["Five-year sales growth", "yes"], ["Debt check", "yes"], ["Dividend and payout", "yes"],
+        ["Moat rating", "part", "Profit margin stands in for a moat."], ["Risk score", "part", "The past year's price swings."],
+        ["Stop-loss", "part", "Tried as a version: sell after a 15% fall."], ["Price targets", "no", "A target doesn't change what you own."], ["Your own profile", "no", "Everyone gets the same ten."]
+      ]
+    },
+    {
+      "id": 2, "short": "Cash flow valuation", "title": "A Morgan Stanley-Style DCF Valuation Deep Dive", "kind": "picks",
+      "asks": "Act as an investment banker, forecast a company's cash for five years, and say if the stock is undervalued.",
+      "rule": "Value every S&P 500 company outside finance and property the same way. Sales grow at their past rate (between -2% and 15%), fading towards 2.5%. Cash margin is the three-year average. The required return uses the 10-year Treasury yield, the stock's own swings against the market, and its debt. The end value averages both methods the prompt names. Hold the 20 stocks with the most value for the price for 12 months, a quarter of the money re-picked every three months.",
+      "covers": [
+        ["Five-year sales forecast", "yes"], ["Yearly free cash flow", "yes"], ["Cost of capital", "yes"], ["Both end-value methods", "yes"], ["Value against price", "yes"],
+        ["Sensitivity table", "part", "Two versions change the growth and return assumptions."], ["Margin forecast", "part", "The past average, not a view on the future."], ["What could break the model", "no", "Needs judgment, not a rule."]
+      ]
+    },
+    {
+      "id": 3, "short": "Risk report", "title": "A Bridgewater-Inspired Risk Analysis Framework", "kind": "risk",
+      "asks": "Act as a risk analyst, look at the portfolio I own, and tell me how to rebalance it.",
+      "rule": "Give it 1,000 random ten-stock portfolios each year. It cuts jumpy stocks and stocks that move with the rest, and caps each stock at 15% and each sector at 30%. Nothing moves to cash, because that would shrink any fall and prove nothing. Then compare the worst fall over the next 12 months with the portfolio left alone.",
+      "covers": [
+        ["How holdings move together", "yes"], ["Sector concentration", "yes"], ["Position sizes", "yes"], ["New percentages", "yes"],
+        ["Stress test with odds", "part", "Its one-in-20 yearly fall is checked against what happened."], ["Single-stock risk", "yes"],
+        ["Country and currency risk", "no", "All the stocks are American."], ["Interest rate risk", "no"], ["Hedges", "no", "Needs option prices, which aren't free."]
+      ]
+    },
+    {
+      "id": 4, "short": "Earnings preview", "title": "A JPMorgan-Level Earnings Breakdown", "kind": "picks",
+      "asks": "Act as a research analyst before a company reports, and tell me to buy before, sell before, or wait.",
+      "rule": "Buy five trading days before a report if profit per share grew in at least three of the last four quarters and the stock beat the market after at least three of its last four reports. Sell the day after the report. Each play gets 5% of the money, up to 20 at once. The rest stays in the S&P 500.",
+      "covers": [
+        ["Reaction to the last four reports", "yes"], ["Buy before or wait", "yes"],
+        ["Beat or miss history", "part", "Compared with the same quarter a year before. Past forecasts aren't free."],
+        ["Forecasts for the quarter", "no", "Not free."], ["Options market's expected move", "no", "Not free."], ["Segments and guidance", "no", "Needs reading, not a rule."]
+      ]
+    },
+    {
+      "id": 5, "short": "Portfolio builder", "title": "A BlackRock-Style Portfolio Construction Model", "kind": "portfolio",
+      "asks": "Act as a portfolio strategist and build me a full mix of stocks, bonds and alternatives, with funds and rebalancing.",
+      "rule": "45% US stocks, 15% foreign stocks, 30% US bonds, 5% gold and 5% property, all in funds. Rebalance each December, or when any part drifts five points. Its opponent isn't the stock market but the plainest mix there is: 60% US stocks and 40% US bonds.",
+      "covers": [
+        ["Exact percentages", "yes"], ["Named funds", "yes"], ["Core and satellite", "yes"], ["Rebalancing rules", "yes"], ["Worst fall", "yes"], ["A benchmark", "yes"],
+        ["Your age, income and goals", "part", "Tried as a braver and a calmer mix."], ["Taxes", "no", "Different for everyone."], ["Monthly saving plan", "no"]
+      ]
+    },
+    {
+      "id": 6, "short": "Chart reader", "title": "A Citadel-Grade Technical Analysis System", "kind": "picks",
+      "asks": "Act as a quant trader, read the chart, and give me an entry, a stop, a target and a rating.",
+      "rule": "Every Friday, eight chart readings vote on each S&P 500 stock: three trends, the order of the 50, 100 and 200-day averages, MACD, RSI, Bollinger band and volume. Seven or more votes is a strong buy. Hold up to 20, strongest first. Sell after a fall of two average daily ranges, a rise of four, or when votes drop to three.",
+      "covers": [
+        ["Daily, weekly and monthly trend", "yes"], ["Moving averages", "yes"], ["RSI, MACD and Bollinger", "yes"], ["Volume trend", "yes"], ["Entry, stop and target", "yes"], ["Rating", "yes"],
+        ["Support and resistance", "no"], ["Chart patterns", "no", "Two people rarely draw the same one."], ["Fibonacci levels", "no"]
+      ]
+    },
+    {
+      "id": 7, "short": "Dividend income", "title": "A Harvard Endowment-Inspired Dividend Strategy", "kind": "picks",
+      "asks": "Act as an endowment's strategist and build a 15 to 20 stock portfolio that pays reliable income.",
+      "rule": "Among S&P 500 companies that raised their dividend five years in a row and pay out less than 75% of profit, hold the 20 highest yields, at most four per sector, for 12 months. A quarter of the money is re-picked every three months. Dividends are reinvested.",
+      "covers": [
+        ["Yield", "yes"], ["Years of growth", "yes"], ["Payout check", "yes"], ["Sector spread", "yes"], ["Reinvesting", "yes"],
+        ["Safety score", "part", "We count how many picks cut their dividend within a year."], ["Monthly income plan", "no"], ["Taxes", "no", "Different for everyone."]
+      ]
+    },
+    {
+      "id": 8, "short": "Competitor comparison", "title": "A Bain-Style Competitive Advantage Analysis", "kind": "picks",
+      "asks": "Act as a strategy consultant, compare the top companies in a sector, and name the single best stock.",
+      "rule": "In every sector, take the seven biggest S&P 500 companies and rank them on profit margin, sales growth over three years, profit on the money invested, and research spending. Buy the winner of each sector and hold it for 12 months, a quarter of the money re-picked every three months.",
+      "covers": [
+        ["Top five to seven rivals", "yes"], ["Margin comparison", "yes"], ["Research spending", "yes"], ["One best pick", "yes"],
+        ["Market share", "part", "Growing faster than rivals means winning share."], ["Management quality", "part", "Profit on the money invested."],
+        ["Moat type", "no", "Needs judgment."], ["Threats, SWOT and catalysts", "no", "Needs judgment."]
+      ]
+    },
+    {
+      "id": 9, "short": "Pattern finder", "title": "The Renaissance Technologies Pattern Finder", "kind": "picks",
+      "asks": "Act as a quant researcher and find hidden patterns, like best months and weekdays, that give a stock an edge.",
+      "rule": "At the end of each month, look at how every S&P 500 stock did in the coming calendar month over the past ten years, compared with the average stock. Hold the 20 with the best record for that one month, then pick again.",
+      "covers": [
+        ["Best and worst months", "yes"], ["Best weekday", "part", "We check whether a stock's best weekday stays its best."],
+        ["Around earnings", "part", "That is prompt 4."], ["Insider and fund buying", "no", "Free but not used yet."], ["Short interest", "no", "Not free."], ["Options activity", "no", "Not free."]
+      ]
+    }
+  ]
+}
