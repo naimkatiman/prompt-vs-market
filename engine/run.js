@@ -155,6 +155,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const spikes = panel.stocks.map(s => [s.id, cleanSpikes(s)]).filter(x => x[1])
   const jumps = panel.stocks.flatMap(s => { const o = []; for (let i = Math.max(s.first + 1, panel.at.get('2012-01-03')); i <= s.last; i++) { const r = s.adj[i] / s.adj[i - 1]; if (r > 1.6 || r < 0.5) o.push(`${s.id} ${panel.dates[i]} x${r.toFixed(2)} (price x${(s.close[i] / s.close[i - 1]).toFixed(2)}, ${s.close[i - 1].toFixed(1)} to ${s.close[i].toFixed(1)})`) } return o })
   console.log(`${panel.stocks.length} stocks with prices, ${panel.stocks.filter(s => s.books).length} with accounts, to ${panel.dates.at(-1)}`)
+  console.log(`Dividend adjustments put right: ${panel.stocks.flatMap(s => s.repaired.filter(x => x[0] > '2011-01-01').map(([d, a, b]) => `${s.id} ${d} x${a.toFixed(2)}->x${b.toFixed(2)}`)).join(', ') || 'none'}`)
   console.log(`Undone price spikes flattened: ${spikes.map(x => x.join(':')).join(' ') || 'none'}`)
   console.log(`Big one-day moves kept: ${jumps.join(', ') || 'none'}`)
   const full = research(panel), result = shrink(full)

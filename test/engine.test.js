@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { finalTicker, isMember, loadUniverse, parseCsv } from '../engine/universe.js'
 import { readChart } from '../engine/yahoo.js'
 import { readFacts, readReports, sector } from '../engine/sec.js'
-import { Books, buildPanel, cleanSpikes } from '../engine/panel.js'
+import { Books, buildPanel, cleanSpikes, repairAdjusted } from '../engine/panel.js'
 import { randomPlan, simulate, byMonth } from '../engine/simulate.js'
 import { atr, ranks, random, rsi, sma, worstDrop } from '../engine/math.js'
 import { luck, net, yearly } from '../engine/stats.js'
@@ -164,4 +164,12 @@ test('share counts filed in thousands or millions are put right, and hopeless on
   const b = shares => new Books({ facts: { shares: [['2019-12-31', shares, '2020-02-10', 0]], net: [['2019-12-31', 950e6, '2020-02-10', 0]], eps: [['2019-12-31', 5, '2020-02-10', 0]] } }).shareCount('2020-06-01')
   assert.equal(b(190e6), 190e6); assert.equal(b(190e3), 190e6); assert.equal(b(190), 190e6); assert.equal(b(190e9), 190e6)
   assert.ok(Number.isNaN(b(0.0001)))
+})
+test('a wrong dividend adjustment is replaced by price plus dividend', () => {
+  const c = { date: ['a', 'b', 'c', 'd'], close: [10, 10, 10.4, 10.4], adj: [5, 5, 10.4, 10.4], dividends: [['b', 0.1]] }
+  const r = repairAdjusted(c)
+  assert.equal(r.fixed.length, 1)
+  near(r.adj[2] / r.adj[1], 1.04)
+  near(r.adj[1] / r.adj[0], 1)
+  near(r.adj[3], 10.4)
 })

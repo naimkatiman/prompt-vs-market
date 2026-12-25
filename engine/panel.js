@@ -7,6 +7,22 @@ const REUSED = new Set(['EP', 'CPWR'])
 
 const nan = n => new Float64Array(n).fill(NaN)
 
+// The source's dividend-adjusted price is wrong on a few days, mostly around spin-offs. Price change plus the dividend paid
+// that day must give nearly the same return. Where it's off by more than 5%, the plain sum wins and earlier days are rescaled.
+export function repairAdjusted(c) {
+  const paid = new Map(), fixed = []
+  for (const [d, v] of c.dividends ?? []) paid.set(d, (paid.get(d) ?? 0) + v)
+  let scale = 1
+  const adj = c.adj.slice()
+  for (let i = c.adj.length - 1; i > 0; i--) {
+    adj[i] = c.adj[i] * scale
+    const said = c.adj[i] / c.adj[i - 1], sum = (c.close[i] + (paid.get(c.date[i]) ?? 0)) / c.close[i - 1]
+    if (Math.abs(said / sum - 1) > 0.05) { fixed.push([c.date[i], said, sum]); scale *= said / sum }
+  }
+  if (adj.length) adj[0] = c.adj[0] * scale
+  return { adj, fixed }
+}
+
 export function buildPanel({ universe, charts, accounts = {}, calendar = 'SPY' }) {
   const cal = charts[calendar]
   const dates = cal.date
@@ -34,7 +50,8 @@ export function buildPanel({ universe, charts, accounts = {}, calendar = 'SPY' }
   for (const m of universe) {
     const c = charts[m.yahoo]
     if (!c || REUSED.has(m.id)) continue
-    const s = line(c)
+    const whole = repairAdjusted(c), s = line(whole.fixed.length ? { ...c, adj: whole.adj } : c)
+    s.repaired = whole.fixed
     if (s.first < 0) continue
     const a = accounts[m.yahoo]
     stocks.push({ ...m, ...s, k: stocks.length, dividends: c.dividends, splits: c.splits, books: a ? new Books(a, c.splits) : null, sector: sector(a?.sic) })
