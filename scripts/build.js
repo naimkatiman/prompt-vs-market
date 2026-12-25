@@ -28,7 +28,7 @@ function answer({ info, s }) {
     const y = s.data, equal = r.risk.at(-1).years, better = y.filter(x => x.after > x.before).length, m = (list, k) => { const v = list.map(x => x[k]).sort((a, b) => a - b), n = v.length; return (v[(n - 1) >> 1] + v[n >> 1]) / 2 }
     const mean = k => y.reduce((a, x) => a + x[k], 0) / y.length, less = mean('smaller')
     return {
-      big: `The usual portfolio fell less in ${better} of ${y.length} years.`,
+      big: `The typical portfolio fell less in ${better} of ${y.length} years.`,
       more: `In a typical year its worst fall was ${pct(-m(y, 'after'))}, against ${pct(-m(y, 'before'))} if left alone. Still, ${pct(1 - less, 0)} of the portfolios fell more after its advice, and splitting the money into ten equal parts, with no analysis at all, gave ${pct(-m(equal, 'after'))}.`,
       deep: `It earned ${pct(mean('endAfter'))} a year on average, against ${pct(mean('endBefore'))} for the portfolio left alone. Its stress test named a fall that should come 1 year in 20. That fall came 1 time in ${Math.round(1 / mean('broke'))}, mostly in two bad years, so the test may be too calm.`,
     }
@@ -99,12 +99,12 @@ const stations = all.map(({ info, s, v }) => {
 ${info.id === 4 ? `${dial('cost4')}<p class="at" role="status"></p>` : ''}
 <div class="race" data-race="${info.id}"><svg viewBox="0 0 400 192" aria-hidden="true">${still.pic}</svg></div>
 ${info.id === 1 ? '<p class="hint">Drag along the chart. The coins and the scale follow.</p>' : info.worst || info.kind === 'risk' ? '<p class="hint">Each point is $10,000 at the worst moment of that year. Here one coin is $100.</p>' : ''}
-${chain('How we tested it', false, `<p><b>What the prompt asks.</b> ${esc(info.asks)}</p><p><b>Our rule.</b> ${esc(info.rule)}</p>${a.deep ? `<p><b>Also.</b> ${a.deep}</p>` : ''}${picks ? `<ul class="checks">${tick(p.held, `Ahead since ${r.split.slice(0, 4)}`, `Behind since ${r.split.slice(0, 4)}`)}${tick(p.beatsRandom, 'Better than random picks, by more than luck', 'Not clearly better than random picks')}${tick(p.beyondLuck, 'Too far ahead to be luck', p.ahead ? 'The lead could be luck' : p.verdict === 'lost' ? 'Too far behind to be bad luck' : 'The gap could be bad luck')}</ul>${luckBars(p)}<p>${versions(p)} ${needs(p)}</p>` : ''}${covers(info.covers)}`)}
+${chain('How we tested it', false, `<p><b>What the prompt asks.</b> ${esc(info.asks)}</p><p><b>Our rule.</b> ${esc(info.rule)}</p>${a.deep ? `<p><b>Also.</b> ${a.deep}</p>` : ''}${picks ? `<ul class="checks">${tick(p.held, `Ahead since ${r.split.slice(0, 4)}`, `Behind since ${r.split.slice(0, 4)}`)}${tick(p.beatsRandom, 'Better than random picks, by more than luck', p.beats >= 0.95 ? 'Ahead of most random picks, but a rule that always leans one way often gets there by luck' : 'Not better than random picks')}${tick(p.beyondLuck, 'Too far ahead to be luck', p.ahead ? 'The lead could be luck' : p.verdict === 'lost' ? 'Too far behind to be bad luck' : 'The gap could be bad luck')}</ul>${luckBars(p)}<p>${versions(p)} ${needs(p)}</p>` : ''}${covers(info.covers)}`)}
 </div></section>`
 }).join('\n')
 
 function needs(p) {
-  return `To rule out luck, this rule would have to lead by about ${points(p.luck.needed, 0)} a year. That is what ${Math.round(r.months.length / 12)} years of data can show.`
+  return `With ${Math.round(r.months.length / 12)} years of data, only a lead of about ${points(p.luck.needed, 0)} a year would rule out luck.`
 }
 function versions(p) {
   const over = p.variants.filter(x => x.yearly > r.market.yearly).length, n = p.variants.length, list = p.variants.map(x => `${x.name.toLowerCase()} ${pct(x.yearly)}`).join(', ')
@@ -123,7 +123,7 @@ const html = readFileSync('site/index.html', 'utf8').replace(/\{\{(\w+)\}\}/g, (
   covered: `${Math.min(...r.covered.map(c => c.priced / c.members)) < 1 ? pct(r.covered[0].priced / r.covered[0].members, 0) : '100%'}`, coveredNow: pct(r.covered.at(-1).priced / r.covered.at(-1).members, 0), coverYear: r.covered[0].year,
   kindness: `${kind >= 0 ? points(kind / 100) + ' a year better' : points(kind / 100) + ' a year worse'}`,
   live: liveBlock(), codeLink: code(`<p class="links"><a class="go" href="${REPO}">Read the code and run it yourself</a></p>`),
-  needed: points(Math.min(...pickers.map(x => x.s.data.luck.needed)), 0), selftest: selfTest(),
+  moved: moved(), needed: points(Math.min(...pickers.map(x => x.s.data.luck.needed)), 0), selftest: selfTest(),
   description: esc(`${headline} Nine viral “Wall Street” stock prompts, tested as fixed rules on US stocks from ${yearsSpan}.`),
 })[k] ?? '')
 
@@ -131,6 +131,11 @@ function tally() {
   const a = count('beat', 'even'), l = count('level'), b = count('behind', 'lost'), clearly = count('lost')
   const parts = [a && `${words(a).toLowerCase()} ended ahead of the market${count('beat') ? '' : ', but not by enough to rule out luck'}`, l && `${words(l).toLowerCase()} ended level`, b && `${words(b).toLowerCase()} ended behind${clearly ? `, ${clearly === b ? 'all' : words(clearly).toLowerCase()} of them clearly` : ''}`].filter(Boolean)
   return `Of the seven that pick stocks, ${parts.join('; ')}.`
+}
+// How far the fixes moved the results, from the first saved run to the last
+function moved() {
+  const runs = read('data/runs.json'), a = runs[0].prompts, b = runs.at(-1).prompts
+  return pickers.map(({ info }) => ({ id: info.id, a: a[info.id][1], b: b[info.id][1] })).filter(x => Math.abs(x.b - x.a) >= 0.005).map(x => `prompt ${x.id} went from ${pct(x.a)} to ${pct(x.b)} a year`).join(', ').replace(/, (?=[^,]*$)/, ' and ')
 }
 function selfTest() {
   const t = existsSync('data/selftest.json') && read('data/selftest.json').find(x => !x.edge)
@@ -152,7 +157,7 @@ ${code(chain('Lock an answer of your own', false, `<p>Ask any AI for stocks, the
 }
 
 mkdirSync('dist/data', { recursive: true })
-for (const f of ['style.css', 'app.js', 'scene.js', 'shared.js', 'three.js', 'fonts', 'icon.svg', 'og.jpg']) if (existsSync(`site/${f}`)) cpSync(`site/${f}`, `dist/${f}`, { recursive: true })
+for (const f of ['style.css', 'app.js', 'scene.js', 'shared.js', 'three.js', 'fonts', 'icon.svg', 'og.jpg', 'licences.txt']) if (existsSync(`site/${f}`)) cpSync(`site/${f}`, `dist/${f}`, { recursive: true })
 writeFileSync('dist/index.html', html)
 writeFileSync('dist/data/results.json', JSON.stringify(r))
 writeFileSync('dist/data/prompts.json', JSON.stringify({ prompts: prompts.map(({ id, short, kind }) => ({ id, short, kind })) }))
