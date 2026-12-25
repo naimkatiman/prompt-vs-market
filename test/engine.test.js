@@ -160,3 +160,8 @@ test('no rule looks ahead: changing the future changes no past trade', { timeout
     assert.deepEqual(a, b, `prompt ${id}, ${name}`)
   }
 })
+test('share counts filed in thousands or millions are put right, and hopeless ones dropped', () => {
+  const b = shares => new Books({ facts: { shares: [['2019-12-31', shares, '2020-02-10', 0]], net: [['2019-12-31', 950e6, '2020-02-10', 0]], eps: [['2019-12-31', 5, '2020-02-10', 0]] } }).shareCount('2020-06-01')
+  assert.equal(b(190e6), 190e6); assert.equal(b(190e3), 190e6); assert.equal(b(190), 190e6); assert.equal(b(190e9), 190e6)
+  assert.ok(Number.isNaN(b(0.0001)))
+})

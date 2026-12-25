@@ -2,6 +2,9 @@
 import { isMember } from './universe.js'
 import { sector } from './sec.js'
 
+// Tickers that now belong to another company while the old one was still a member in our years
+const REUSED = new Set(['EP', 'CPWR'])
+
 const nan = n => new Float64Array(n).fill(NaN)
 
 export function buildPanel({ universe, charts, accounts = {}, calendar = 'SPY' }) {
@@ -30,7 +33,7 @@ export function buildPanel({ universe, charts, accounts = {}, calendar = 'SPY' }
   for (const [k, c] of Object.entries(charts)) if (c && !universe.some(m => m.yahoo === k)) funds[k] = line(c)
   for (const m of universe) {
     const c = charts[m.yahoo]
-    if (!c) continue
+    if (!c || REUSED.has(m.id)) continue
     const s = line(c)
     if (s.first < 0) continue
     const a = accounts[m.yahoo]
@@ -79,8 +82,8 @@ export class Books {
         if (filed >= date) break // sorted by filing day
         const v = name === 'shares' ? val * this.splitAfter(filed) : name === 'eps' ? val / this.splitAfter(filed) : val
         const old = best.get(end)
-        const better = !old || (name === 'revenue' ? (filed > old.filed ? true : v > old.value) : order < old.order || (order === old.order && filed >= old.filed))
-        if (better) best.set(end, name === 'revenue' && old && filed === old.filed ? { end, value: Math.max(v, old.value), filed, order } : { end, value: v, filed, order })
+        const better = !old || (name === 'revenue' || name === 'capex' ? (filed > old.filed ? true : v > old.value) : order < old.order || (order === old.order && filed >= old.filed))
+        if (better) best.set(end, (name === 'revenue' || name === 'capex') && old && filed === old.filed ? { end, value: Math.max(v, old.value), filed, order } : { end, value: v, filed, order })
       }
       all = [...best.values()].sort((a, b) => (a.end < b.end ? -1 : 1))
       // Two year-ends a few days apart are the same year told twice. Keep the later filing.
@@ -94,6 +97,17 @@ export class Books {
   latest(name, date) {
     const x = this.years(name, date, 1)[0]
     return x && Date.parse(date) - Date.parse(x.end) < 550 * 864e5 ? x.value : NaN
+  }
+  // Shares, on today's split scale. Some filings give them in thousands or millions, or too large by as much. Profit divided by
+  // profit per share shows the right size, so a count that is off by a thousand or a million is put right, and a hopeless one is dropped.
+  shareCount(date) {
+    const n = this.latest('shares', date), implied = this.latest('net', date) / this.latest('eps', date)
+    if (!(n > 0)) return implied > 0 ? implied : NaN
+    if (implied > 0 && Number.isFinite(implied)) {
+      for (const f of [1, 1e3, 1e6, 1e-3, 1e-6]) if ((n * f) / implied > 1 / 30 && (n * f) / implied < 30) return n * f
+      return NaN
+    }
+    return n / this.splitAfter(date) < 2e6 ? NaN : n
   }
   // Average yearly growth over up to `span` years (at least `min`).
   growth(name, date, span = 5, min = 3) {
@@ -130,7 +144,7 @@ export class Books {
   }
 }
 
-export const marketCap = (panel, s, i) => (s.books ? s.books.latest('shares', panel.dates[i]) * s.close[i] : NaN)
+export const marketCap = (panel, s, i) => (s.books ? s.books.shareCount(panel.dates[i]) * s.close[i] : NaN)
 
 // The last trading day of each month between two dates, as positions in panel.dates.
 export function monthEnds(panel, from, to) {

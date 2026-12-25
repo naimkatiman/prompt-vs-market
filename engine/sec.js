@@ -9,7 +9,8 @@ export const CONCEPTS = {
   operating: ['OperatingIncomeLoss', 'IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest', 'IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments'],
   net: ['NetIncomeLoss', 'NetIncomeLossAvailableToCommonStockholdersBasic', 'ProfitLoss'],
   cfo: ['NetCashProvidedByUsedInOperatingActivities', 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations'],
-  capex: ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets', 'PaymentsToAcquireOtherPropertyPlantAndEquipment', 'PaymentsForCapitalImprovements'],
+  capex: ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets', 'PaymentsToAcquireOtherPropertyPlantAndEquipment', 'PaymentsForCapitalImprovements', 'PaymentsForConstructionInProcess', 'PaymentsToExploreAndDevelopOilAndGasProperties', 'PaymentsToAcquireOilAndGasPropertyAndEquipment', 'PaymentsToAcquireOilAndGasProperty', 'PaymentsToAcquireOtherProductiveAssets', 'PaymentsToAcquireEquipmentOnLease'],
+  wear: ['DepreciationDepletionAndAmortization', 'DepreciationAmortizationAndAccretionNet', 'DepreciationAndAmortization', 'Depreciation'],
   rnd: ['ResearchAndDevelopmentExpense', 'ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost'],
   shares: ['WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfSharesOutstandingBasic'],
   equity: ['StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest'],
@@ -68,7 +69,21 @@ export async function fetchTickers() {
   return Object.fromEntries(Object.values(json).map(r => [r.ticker, r.cik_str]))
 }
 
-export async function fetchCompany(cik) {
+// Companies that got a new file number when they reorganised. Their older accounts sit under the old one.
+export const BEFORE = { XOM: [34088], GOOGL: [1288776], GOOG: [1288776], DIS: [1001039], AVGO: [1649338, 1441634], CI: [701221], BLK: [1364742], APA: [6769], MDT: [64670], ETN: [31277], AON: [315293] }
+export const VERSION = 2 // raise it when readFacts keeps more, so saved files are fetched again
+
+export async function fetchCompany(cik, older = []) {
+  const now = await fetchOne(cik)
+  for (const c of older) {
+    const past = await fetchOne(c)
+    now.older = [...(now.older ?? []), past.name]
+    for (const [k, list] of Object.entries(past.facts)) now.facts[k] = [...list, ...(now.facts[k] ?? [])].sort((a, b) => (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : a[0] < b[0] ? -1 : 1))
+    now.reports = [...past.reports, ...now.reports].sort()
+  }
+  return { version: VERSION, ...now }
+}
+async function fetchOne(cik) {
   const id = String(cik).padStart(10, '0')
   const [facts, subs] = await Promise.all([
     getJson(`https://data.sec.gov/api/xbrl/companyfacts/CIK${id}.json`, { headers, okMissing: true }),

@@ -44,6 +44,9 @@ export function appraise(panel, i, p = {}) {
     const b = s.books
     const margins = b.years('revenue', d, 3).map(r => {
       const o = b.years('cfo', d, 5).find(x => x.end === r.end), c = b.years('capex', d, 5).find(x => x.end === r.end)
+      // Power and oil companies report building costs under many names. Far less than their plants wear out means we missed some.
+      const w = b.years('wear', d, 5).find(x => x.end === r.end)
+      if (c && w && (s.sector === 'Utilities' || s.sector === 'Energy') && Math.abs(c.value) < 0.5 * w.value) return NaN
       return o && c ? (o.value - Math.abs(c.value)) / r.value : NaN
     }).filter(Number.isFinite)
     return { s, revenue: b.latest('revenue', d), growth: b.growth('revenue', d), margin: margins.length >= 2 ? mean(margins) : NaN, cap: marketCap(panel, s, i), debt: b.debt(d) || 0, cash: b.latest('cash', d) || 0, rate }

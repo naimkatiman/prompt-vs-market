@@ -1,7 +1,7 @@
 // Downloads prices and company accounts into .cache. About 1,500 requests, so it takes several minutes the first time.
 import { loadUniverse } from './universe.js'
 import { fetchChart, load, pool, save } from './yahoo.js'
-import { fetchCompany, fetchTickers } from './sec.js'
+import { BEFORE, VERSION, fetchCompany, fetchTickers } from './sec.js'
 
 import { FUNDS } from './funds.js'
 const today = new Date().toISOString().slice(0, 10)
@@ -35,11 +35,11 @@ const none = []
 await pool(universe.filter(m => load(`.cache/prices/${m.yahoo}.json.gz`)?.chart), 4, 4, async m => {
   const path = `.cache/accounts/${m.yahoo}.json.gz`
   const old = load(path)
-  if (old && !force && (Date.now() - Date.parse(old.on)) < 6 * 864e5) { accounts++; return }
+  if (old?.version === VERSION && !force && (Date.now() - Date.parse(old.on)) < 6 * 864e5) { accounts++; return }
   const cik = ciks[m.yahoo]
   if (!cik) { none.push(m.id); return }
   try {
-    save(path, { on: today, ...(await fetchCompany(cik)) })
+    save(path, { on: today, ...(await fetchCompany(cik, BEFORE[m.id])) })
     if (++accounts % 100 === 0) console.log(`  ${accounts}`)
   } catch (e) { none.push(m.id); console.log(`  ${m.id}: ${e.message}`) }
 })
