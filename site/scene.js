@@ -1,12 +1,16 @@
-// The weighing hall. Nine balances stand in two rows. Each tips by exactly what the numbers on the page say.
+// The weighing hall. Nine balances stand in two rows, and the money lies on them as coins you can count.
+// Coins, tilt and labels all come from the numbers on the page.
 import * as T from './three.js'
 
 const STEP = 5.2, SIDE = 2.15
-const stationAt = k => ({ x: k % 2 ? SIDE : -SIDE, z: -k * STEP })
+const stationAt = k => ({ x: k % 2 ? -SIDE : SIDE, z: -k * STEP })
+const MOST = 150 // coins on one pan
+// How the camera stands at each scale: a little to one side (radians), its height, its distance
+const STAND = [[0, 1.75, 4.7], [0.3, 1.3, 4.6], [-0.22, 2.7, 4.7], [0.1, 2.2, 5], [-0.4, 1.45, 4.6], [0.26, 2.35, 4.9], [-0.12, 1.02, 4.7], [0.4, 1.9, 4.6], [0, 2.9, 4.8]]
 const lerp = (a, b, t) => a + (b - a) * t
 const smooth = t => t * t * (3 - 2 * t)
 
-export function hall(canvas, { calm = false, full = false, onSide } = {}) {
+export function hall(canvas, { calm = false, full = false, onLand, onFrame } = {}) {
   const small = Math.min(innerWidth, innerHeight) < 600
   const gl = new T.WebGLRenderer({ canvas, antialias: !small || devicePixelRatio < 2, powerPreference: 'high-performance' })
   gl.toneMapping = T.ACESFilmicToneMapping
@@ -27,7 +31,6 @@ export function hall(canvas, { calm = false, full = false, onSide } = {}) {
   const real = new T.Group(), mirror = new T.Group()
   mirror.scale.y = -1
   scene.add(real, mirror)
-  const both = make => { real.add(make()); mirror.add(make()) }
 
   // ---- shapes, each made once
   const lathe = (pts, n = 48) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), n)
@@ -41,43 +44,90 @@ export function hall(canvas, { calm = false, full = false, onSide } = {}) {
     g.translate(0, 0, -0.0225)
     return g
   })()
-  const needle = new T.CylinderGeometry(0.004, 0.014, 0.62, 8).translate(0, -0.34, 0.055)
-  const hub = new T.CylinderGeometry(0.06, 0.06, 0.13, 24).rotateX(Math.PI / 2)
-  const HANG = 0.86, PAN = 0.4
-  const cord = join([0, 1, 2].map(k => {
+  const arms = join([beam, new T.CylinderGeometry(0.004, 0.014, 0.62, 8).translate(0, -0.34, 0.055), new T.CylinderGeometry(0.06, 0.06, 0.13, 24).rotateX(Math.PI / 2)])
+  const HANG = 0.98, PAN = 0.43
+  const cords = [0, 1, 2].map(k => {
     const a = (k / 3) * Math.PI * 2 + Math.PI / 6, x = Math.cos(a) * PAN * 0.93, z = Math.sin(a) * PAN * 0.93, len = Math.hypot(HANG, PAN * 0.93)
     const g = new T.CylinderGeometry(0.0065, 0.0065, len, 5)
     const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(-x, HANG, -z).normalize())
     return g.applyQuaternion(q).translate(x / 2, -HANG / 2, z / 2)
-  }).concat(new T.TorusGeometry(0.035, 0.008, 6, 16).translate(0, 0.0, 0)))
-  const pan = lathe([[0, -HANG - 0.075], [0.2, -HANG - 0.07], [0.34, -HANG - 0.035], [PAN, -HANG + 0.005], [PAN + 0.012, -HANG + 0.016], [PAN - 0.012, -HANG + 0.014], [0.33, -HANG - 0.02], [0.2, -HANG - 0.05], [0, -HANG - 0.055]])
-  const load = lathe([[0, 0], [0.235, 0], [0.25, 0.015], [0.25, 0.3], [0.235, 0.32], [0.09, 0.335], [0.05, 0.36], [0.05, 0.4], [0.095, 0.43], [0.105, 0.47], [0.085, 0.51], [0, 0.525]], 40)
-  const FLOOR_OF_PAN = -HANG - 0.052
+  })
+  const dish = lathe([[0, -HANG - 0.075], [0.2, -HANG - 0.07], [0.34, -HANG - 0.035], [PAN, -HANG + 0.005], [PAN + 0.012, -HANG + 0.016], [PAN - 0.012, -HANG + 0.014], [0.33, -HANG - 0.02], [0.2, -HANG - 0.05], [0, -HANG - 0.055]])
+  const pan = join([...cords, new T.TorusGeometry(0.035, 0.008, 6, 16), dish])
+  const FLOOR_OF_PAN = -HANG - 0.05
+
+  // ---- coins: seven stacks on each pan, laid down one by one. The gaps between the stacks leave room for the cords.
+  const THICK = 0.026, coin = lathe([[0, 0], [0.081, 0], [0.087, 0.004], [0.087, 0.02], [0.081, 0.024], [0.072, 0.0205], [0, 0.0205]], small ? 14 : 20)
+  const jitter = k => { const v = Math.sin(k * 127.1) * 43758.5453; return v - Math.floor(v) }
+  const onPan = k => {
+    const c = k % 7, a = ((c - 1) / 6) * Math.PI * 2, d = c ? 0.188 : 0
+    return { x: Math.cos(a) * d + (jitter(k) - 0.5) * 0.013, y: FLOOR_OF_PAN + Math.floor(k / 7) * THICK, z: Math.sin(a) * d + (jitter(k + 0.5) - 0.5) * 0.013, turn: jitter(k + 0.2) * 6, lean: 0 }
+  }
+  // Money lost to trading costs lies on the floor in front of the scale
+  const onFloor = k => {
+    const a = k * 2.399963, d = 0.115 * Math.sqrt(k + 0.4)
+    return { x: Math.cos(a) * d * 1.25, y: 0.004 + jitter(k) * 0.012, z: Math.sin(a) * d, turn: a, lean: (jitter(k + 0.7) - 0.5) * 0.3 }
+  }
+  const UP = new T.Vector3(0, 1, 0), SIDEWAYS = new T.Vector3(1, 0, 0), M = new T.Matrix4(), P = new T.Vector3(), S = new T.Vector3()
+  function pile(material, spot, most = MOST) {
+    const meshes = [0, 1].map(() => { const m = new T.InstancedMesh(coin, material, most); m.count = 0; m.frustumCulled = false; return m })
+    meshes[1].instanceMatrix = meshes[0].instanceMatrix // the reflection shares the same coins
+    const there = new Float32Array(most), spots = Array.from({ length: most }, (_, k) => { const q = spot(k); return { ...q, way: new T.Quaternion().setFromAxisAngle(UP, q.turn).multiply(new T.Quaternion().setFromAxisAngle(SIDEWAYS, q.lean)) } })
+    let want = 0, top = 0
+    return {
+      meshes,
+      get landed() { return top },
+      want(n) { want = Math.max(0, Math.min(most, Math.round(n))) },
+      // Coins fall in one after the other, faster when many are waiting. Coins that leave are lifted off from the top.
+      step(dt) {
+        let moving = false, hits = 0, reach = 0
+        const waiting = Math.max(1, want - top), pace = Math.min(9, 2.6 + waiting * 0.09), gap = 0.5 / waiting
+        for (let k = 0; k < most; k++) {
+          const was = there[k]
+          if (k >= want && !was) break
+          let now = was
+          if (k < want) { if (was < 1 && (calm || k === 0 || there[k - 1] > gap)) now = calm ? 1 : Math.min(1, was + dt * pace) }
+          else now = calm ? 0 : Math.max(0, was - dt * 7)
+          if (now !== was) {
+            there[k] = now; moving = true
+            if (now === 1 && was < 1) hits++
+            const q = spots[k], size = Math.min(1, now * 5) || 0.0001
+            M.compose(P.set(q.x, q.y + 0.75 * (1 - now * now), q.z), q.way, S.setScalar(size))
+            meshes[0].setMatrixAt(k, M)
+          } else if (k < want && now < 1) moving = true
+          if (now > 0) reach = k + 1
+        }
+        top = reach
+        if (moving) { for (const m of meshes) m.count = reach; meshes[0].instanceMatrix.needsUpdate = true }
+        return { moving, hits }
+      },
+    }
+  }
 
   // ---- nine scales, and a tenth at the end that is still level
   const scales = []
   for (let k = 0; k < 10; k++) {
-    const last = k === 9, s = { k, angle: 0, speed: 0, target: 0, mine: 1, other: 1, swing: 0, swingSpeed: 0, parts: [] }
+    const last = k === 9, s = { k, angle: 0, speed: 0, target: 0, swing: 0, swingSpeed: 0, parts: [], piles: last ? [] : [pile(brass, onPan), pile(steel, onPan), pile(brass, onFloor, 70)] }
     const at = last ? { x: 0, z: -9 * STEP - 1.2 } : stationAt(k)
     s.x = at.x; s.z = at.z
     s.turn = last ? 0 : at.x < 0 ? 0.42 : -0.42
-    for (const home of [real, mirror]) {
+    for (const [h, home] of [real, mirror].entries()) {
       const g = new T.Group()
       g.position.set(at.x, 0, at.z); g.rotation.y = s.turn
       if (last) g.scale.setScalar(1.25)
       g.add(new T.Mesh(foot, iron), new T.Mesh(post, brass))
       const arm = new T.Group()
       arm.position.set(0, 1.97, 0.1)
-      arm.add(new T.Mesh(beam, brass), new T.Mesh(needle, steel), new T.Mesh(hub, brass))
+      arm.add(new T.Mesh(arms, brass))
       g.add(arm)
       const hang = [-1, 1].map(side => {
-        const p = new T.Group(), w = new T.Mesh(load, side < 0 ? brass : steel)
-        w.position.y = FLOOR_OF_PAN
-        w.visible = !last
-        p.add(new T.Mesh(cord, side < 0 ? brass : steel), new T.Mesh(pan, side < 0 ? brass : steel), w)
+        const p = new T.Group()
+        p.add(new T.Mesh(pan, side < 0 ? brass : steel))
+        if (!last) p.add(s.piles[side < 0 ? 0 : 1].meshes[h])
         g.add(p)
-        return { p, w, side }
+        return { p, side }
       })
+      if (!last) { const m = s.piles[2].meshes[h]; m.position.set(-0.62, 0, 0.98); g.add(m) }
       if (!last && home === real) g.add(plate(k + 1))
       home.add(g)
       s.parts.push({ g, arm, hang })
@@ -100,8 +150,11 @@ export function hall(canvas, { calm = false, full = false, onSide } = {}) {
     home.add(p, a)
   }
   // Light at the far end: a round window, so there is always somewhere to walk to
-  both(() => { const m = new T.Mesh(new T.CircleGeometry(2.1, 48), new T.MeshBasicMaterial({ color: '#c9dcf2', fog: false })); m.position.set(0, 3.6, -9 * STEP - 7); return m })
-  both(() => { const m = new T.Mesh(new T.PlaneGeometry(22, 22), new T.MeshBasicMaterial({ map: blob('#7fa6d6', 0.55), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); m.position.set(0, 3.6, -9 * STEP - 6.8); return m })
+  const end = -9 * STEP - 7
+  const glow = (map, w, h, home, z = 0, add = true) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, blending: add ? T.AdditiveBlending : 1 })); m.position.set(0, 3.6, end + z); home.add(m) }
+  glow(windowLight(), 4.6, 4.6, real, 0, false)
+  glow(blob('#7fa6d6', 0.55), 22, 22, real, 0.2)
+  glow(blob('#9dbfe8', 0.8), 7, 13, mirror, 0.2) // on the floor it is only a long soft streak
 
   // The floor is a dark sheet over the mirrored hall. That is the whole reflection: no second camera, no big texture.
   const floor = new T.Mesh(new T.PlaneGeometry(40, 90), new T.MeshBasicMaterial({ color: '#0f1824', transparent: true, opacity: 0.74 }))
@@ -122,16 +175,21 @@ export function hall(canvas, { calm = false, full = false, onSide } = {}) {
   scene.add(moon)
 
   // ---- where the camera stands
-  const views = [{ p: [0.35, 2.35, 7.6], t: [0.1, 1.35, -6] }]
-  for (let k = 0; k < 9; k++) { const s = scales[k], side = s.x < 0 ? 1 : -1, d = 4.55; views.push({ p: [s.x + side * d * Math.sin(0.42) , 1.8, s.z + d * Math.cos(0.42)], t: [s.x, 1.17, s.z], s: k }) }
+  const views = [null]
+  for (let k = 0; k < 9; k++) {
+    const s = scales[k], [aside, high, far] = STAND[k], a = s.turn + (s.x < 0 ? aside : -aside)
+    views.push({ p: [s.x + far * Math.sin(a), high, s.z + far * Math.cos(a)], t: [s.x, 1.36, s.z], s: k })
+  }
   views.push({ p: [0, 1.75, 1.2], t: [0, 1.2, -9], wide: true })
-  const wideStart = { p: [-0.75, 2.0, -0.1], t: [0.35, 1.2, -9] }, narrowStart = views[0]
   views.push({ p: [0, 1.95, scales[9].z + 6], t: [0, 1.62, scales[9].z], s: 9 })
+  // The first view: scale 1 in full, tipped by its result, with the hall and its light behind it
+  const heroWide = { p: [0.55, 1.95, 5.5], t: [1.8, 1.42, 0], s: 0 }, heroTall = { p: [0.75, 1.9, 5.1], t: [1.95, 1.4, 0], s: 0 }
+  views[0] = heroWide
   let place = 0, shown = 0, orbit = 0, orbitWant = 0, lean = [0, 0], leanWant = [0, 0], shift = [0, 0], shiftWant = [0, 0], W = 1, H = 1
   const pos = new T.Vector3(), look = new T.Vector3(), tmp = new T.Vector3()
   function stand(at) {
     const a = Math.max(0, Math.min(views.length - 1, Math.floor(at))), b = Math.min(views.length - 1, a + 1), t = smooth(at - a)
-    const back = v => (v.s === undefined ? 1 : Math.max(1, 1.02 / Math.max(0.6, W / H)))
+    const back = v => (v.s === undefined ? 1 : Math.max(1, 1.12 / Math.max(0.6, W / H)))
     const mix = (k, i) => lerp(views[a][k][i], views[b][k][i], t)
     pos.set(mix('p', 0), mix('p', 1), mix('p', 2)); look.set(mix('t', 0), mix('t', 1), mix('t', 2))
     const far = lerp(back(views[a]), back(views[b]), t)
@@ -151,17 +209,17 @@ export function hall(canvas, { calm = false, full = false, onSide } = {}) {
     gl.setPixelRatio(dpr)
     gl.setSize(W, H, false)
     camera.aspect = W / H
-    views[0] = W / H > 1.15 && H > 500 ? wideStart : narrowStart
+    views[0] = W / H > 1.15 && H > 500 ? heroWide : heroTall
     camera.fov = 38
     camera.updateProjectionMatrix()
     wake()
   }
 
   // ---- movement: springs, so a scale has weight and settles
-  let last = 0, running = false, dead = false, slow = 0, seen = 0
-  function wake() { if (!running && !dead) { running = true; last = 0; requestAnimationFrame(frame) } }
+  let last = 0, running = false, dead = false, resting = false, slow = 0, seen = 0
+  function wake() { if (!running && !dead && !resting) { running = true; last = 0; requestAnimationFrame(frame) } }
   function frame(now) {
-    if (dead) return
+    if (dead || resting) { running = false; return }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60
     if (last) judge(now - last)
     last = now
@@ -181,22 +239,29 @@ export function hall(canvas, { calm = false, full = false, onSide } = {}) {
         for (const { p, w, side } of hang) {
           p.position.set(side * 1.0 * Math.cos(a), 1.945 + side * 1.0 * Math.sin(a), 0.1)
           p.rotation.z = s.swing * 0.55
-          const size = Math.cbrt(side < 0 ? s.mine : s.other)
-          w.scale.setScalar(size)
         }
       }
+      s.piles.forEach((q, n) => {
+        const { moving, hits } = q.step(dt)
+        if (moving) busy = true
+        if (hits && !calm) { if (n < 2) s.speed += (n ? -1 : 1) * Math.min(0.12, hits * 0.018); onLand?.(s.k, hits) }
+      })
     }
     stand(shown)
-    for (const s of scales) if (s.parts[1]) s.parts[1].g.visible = Math.abs(s.z - camera.position.z) < 13 // far reflections are lost in the dark anyway
+    for (const s of scales) { // nothing behind the camera or lost in the dark is drawn, and far reflections go first
+      const away = camera.position.z - s.z
+      s.parts[0].g.visible = away > -1.5 && away < 30; s.parts[1].g.visible = away > -1.5 && away < 12
+    }
     gl.render(scene, camera)
     seen++
+    onFrame?.(shown)
     if (busy) requestAnimationFrame(frame)
     else running = false
   }
-  // Slow phones get fewer pixels first, then no reflection. The scales stay.
+  // Slow phones get fewer pixels first, then no reflection. The scales stay. Thirty frames a second (battery saver) is fine.
   function judge(ms) {
     if (full) return
-    slow = ms > 26 ? slow + 1 : Math.max(0, slow - 0.5)
+    slow = ms > 42 ? slow + 1 : Math.max(0, slow - 0.5)
     if (slow > 24) {
       slow = 0
       if (dpr > 1) { dpr = Math.max(1, dpr * 0.75); gl.setPixelRatio(dpr); gl.setSize(W, H, false) }
@@ -204,29 +269,46 @@ export function hall(canvas, { calm = false, full = false, onSide } = {}) {
     }
   }
 
-  const ray = new T.Raycaster()
+  const ray = new T.Raycaster(), corner = new T.Vector3()
+  // Which side of which scale is under the finger? A generous circle around each pan, so small screens work too.
+  function aim(x, y) {
+    ray.setFromCamera(new T.Vector2((x / W) * 2 - 1, 1 - (y / H) * 2), camera)
+    let best = null
+    for (const s of scales) for (const { p, side } of s.parts[0].hang) {
+      if (!s.parts[0].g.visible) continue
+      p.localToWorld(corner.set(0, -HANG * 0.75, 0))
+      const far = corner.distanceTo(ray.ray.origin)
+      if (ray.ray.distanceToPoint(corner) < 0.55 && far < 8 && (!best || far < best.far)) best = { s, left: side < 0, far }
+    }
+    return best
+  }
   return {
     resize, wake,
     get frames() { return seen },
     get info() { return { calls: gl.info.render.calls, triangles: gl.info.render.triangles, dpr, mirror: mirror.visible } },
     go(at) { place = at; wake() },
-    // Money on both sides, relative to the $10,000 each started with, and the tilt in degrees
-    set(k, mine, other, degrees) {
-      const s = scales[k], next = (degrees * Math.PI) / 180
-      if (Math.sign(next) !== Math.sign(s.target) && Math.abs(next) > 1e-4) onSide?.(k, next > 0)
-      s.mine = 0.42 * mine; s.other = 0.42 * other; s.target = next
+    // Coins on each pan and on the floor, and the tilt in degrees
+    set(k, mine, other, floor, degrees) {
+      const s = scales[k]
+      s.piles[0].want(mine); s.piles[1].want(other); s.piles[2].want(floor)
+      s.target = (degrees * Math.PI) / 180
       wake()
     },
+    // Where to write the amounts: under each pan and above the post, in pixels
+    spots(k) {
+      const { g, hang } = scales[k].parts[0], put = v => { v.project(camera); return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H] }
+      g.updateWorldMatrix(true, true)
+      return [...hang.map(h => put(h.p.localToWorld(new T.Vector3(0, FLOOR_OF_PAN - 0.1, 0.2)))), put(g.localToWorld(new T.Vector3(0, 2.5, 0)))]
+    },
+    touches(x, y) { return !!aim(x, y) },
+    rest(on) { resting = on; if (!on) wake() },
     // A finger on a pan pushes it down. It always comes back: only the numbers decide.
     push(x, y) {
-      ray.setFromCamera(new T.Vector2((x / W) * 2 - 1, 1 - (y / H) * 2), camera)
-      const hit = ray.intersectObjects(scales.map(s => s.parts[0].g), true)[0]
+      const hit = aim(x, y)
       if (!hit) return -1
-      const s = scales.find(q => { let o = hit.object; while (o) { if (o === q.parts[0].g) return true; o = o.parent } return false })
-      const local = s.parts[0].g.worldToLocal(hit.point.clone())
-      s.speed += local.x < 0 ? 1.5 : -1.5
+      hit.s.speed += hit.left ? 3.2 : -3.2
       wake()
-      return s.k
+      return hit.s.k
     },
     orbit(x) { orbitWant = Math.max(-0.7, Math.min(0.7, x)); wake() },
     lean(x, y) { if (!calm) { leanWant = [x, y]; wake() } },
@@ -253,6 +335,17 @@ function blob(colour, strength) {
   return x
 }
 // The number on each foot
+function windowLight() {
+  const c = document.createElement('canvas'); c.width = c.height = 512
+  const g = c.getContext('2d'), r = g.createRadialGradient(256, 300, 20, 256, 256, 236)
+  r.addColorStop(0, '#f4f8fd'); r.addColorStop(0.55, '#cfe0f4'); r.addColorStop(1, '#7f9fc6')
+  g.fillStyle = r; g.beginPath(); g.arc(256, 256, 236, 0, 7); g.fill()
+  g.strokeStyle = '#2a3646'; g.lineWidth = 9
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI; g.beginPath(); g.moveTo(256 - Math.cos(a) * 236, 256 - Math.sin(a) * 236); g.lineTo(256 + Math.cos(a) * 236, 256 + Math.sin(a) * 236); g.stroke() }
+  g.lineWidth = 12; for (const q of [92, 232]) { g.beginPath(); g.arc(256, 256, q, 0, 7); g.stroke() }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4
+  return t
+}
 function plate(n) {
   const c = document.createElement('canvas'); c.width = c.height = 128
   const g = c.getContext('2d')

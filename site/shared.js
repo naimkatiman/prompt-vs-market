@@ -16,15 +16,15 @@ export function station(info, r, cost = r.cost) {
   const id = info.id
   if (info.kind === 'picks') {
     const p = r.prompts[id], mine = path(p.g, p.t, cost), market = path(r.market.g, r.market.t, cost)
-    return { id, labels: r.months, mine, market, random: p.typical.map(x => x * START), other: 'the S&P 500', otherShort: 'S&P 500', checks: p, data: p }
+    return { id, labels: r.months, mine, market, free: path(p.g, p.t, 0), coin: 1000, other: 'the S&P 500', otherShort: 'S&P 500', checks: p, data: p }
   }
   if (info.kind === 'portfolio') {
     const m = r.portfolio.short
-    return { id, labels: r.months, mine: path(m.main.g, m.main.t, cost), market: path(m.plain.g, m.plain.t, cost), other: 'a plain 60/40 mix', otherShort: '60/40 mix', data: r.portfolio }
+    return { id, labels: r.months, mine: path(m.main.g, m.main.t, cost), market: path(m.plain.g, m.plain.t, cost), free: path(m.main.g, m.main.t, 0), coin: 1000, other: 'a plain 60/40 mix', otherShort: '60/40 mix', data: r.portfolio }
   }
   // One value for each year, and a last one for the typical (middle) year. That last one is where the scale rests.
   const years = r.risk[0].years, kept = k => { const v = years.map(y => START * (1 + y[k])); return [...v, middle(v)] }
-  return { id, labels: [...years.map(y => y.from.slice(0, 4)), 'Typical year'], mine: kept('after'), market: kept('before'), other: 'the portfolio left alone', otherShort: 'left alone', data: years, worst: true }
+  return { id, labels: [...years.map(y => y.from.slice(0, 4)), 'Typical year'], mine: kept('after'), market: kept('before'), other: 'the portfolio left alone', otherShort: 'left alone', data: years, coin: 100, worst: true }
 }
 
 export function verdict(info, r) {
@@ -52,4 +52,23 @@ export function flatScale(angle, label = '') {
   const a = (Math.max(-15, Math.min(15, angle)) * Math.PI) / 180, x = 34 * Math.cos(a), y = 34 * Math.sin(a), f = n => n.toFixed(1)
   const pan = (px, py, c) => `<path d="M${f(px)} ${f(py)}l-9 20h18z" class="cord"/><path d="M${f(px - 11)} ${f(py + 20)}h22a11 7 0 0 1-22 0z" class="${c}"/>`
   return `<svg class="flat" viewBox="0 0 100 74" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M50 14v50M34 66h32" class="post"/><path d="M${f(50 - x)} ${f(22 + y)}L${f(50 + x)} ${f(22 - y)}" class="beam"/>${pan(50 - x, 22 + y, 'mine')}${pan(50 + x, 22 - y, 'other')}<circle cx="50" cy="22" r="3.4" class="pin"/></svg>`
+}
+
+// The race of two lines, drawn once for the page itself and again by the script at the size of the screen.
+// Returns the drawing and where each month and each amount sits on it.
+export function race(s, W, H) {
+  const L = 44, R = 62, T = 12, B = 46, a = s.mine, b = s.market, n = a.length, all = [...a, ...b, START]
+  const lo = Math.log(Math.min(...all) * 0.97), hi = Math.log(Math.max(...all) * 1.03), f = v => v.toFixed(1)
+  const x = i => L + (i / (n - 1)) * (W - L - R), y = v => T + (1 - (Math.log(v) - lo) / (hi - lo)) * (H - T - B)
+  const ticks = (s.worst ? [6000, 7000, 8000, 9000, 10000] : [5e3, 1e4, 2e4, 4e4, 8e4, 16e4, 32e4]).filter(t => Math.log(t) >= lo && Math.log(t) <= hi)
+  const label = i => (s.worst && i === n - 1 ? 'Typical' : s.labels[i].slice(0, 4))
+  const line = v => (s.worst ? v.slice(0, -1) : v).map((q, i) => `${i ? 'L' : 'M'}${f(x(i))} ${f(y(q))}`).join('')
+  // Names at the ends of the lines, pushed apart when they would touch
+  let ya = y(a.at(-1)) + 4, yb = y(b.at(-1)) + 4
+  if (Math.abs(ya - yb) < 14) { const m = (ya + yb) / 2, up = ya <= yb ? -7 : 7; ya = m + up; yb = m - up }
+  const pic = ticks.map(t => `<path d="M${L} ${f(y(t))}H${W - R}" class="grid"/><text x="${L - 8}" y="${f(y(t) + 4)}" text-anchor="end">$${t / 1000}K</text>`).join('')
+    + `<text x="${L}" y="${H - 27}">${label(0)}</text><text x="${W - R}" y="${H - 27}" text-anchor="end">${label(n - 1)}</text>`
+    + `<path d="${line(b)}" class="l other"/><path d="${line(a)}" class="l mine"/>`
+    + `<text x="${W - R + 8}" y="${f(yb)}">${s.otherShort === 'left alone' ? 'Alone' : s.otherShort.replace(' mix', '')}</text><text x="${W - R + 8}" y="${f(ya)}" class="mine">Prompt</text>`
+  return { pic, x, y, L, w: W - L - R }
 }

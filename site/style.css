@@ -1,42 +1,56 @@
 @font-face { font-family: Bodoni; src: url(fonts/bodoni.woff2) format('woff2'); font-weight: 400 900; font-display: swap }
 @font-face { font-family: Hanken; src: url(fonts/hanken.woff2) format('woff2'); font-weight: 100 900; font-display: swap }
 :root {
-  --night: #0d1520; --card: #131d2b; --line: #2a384b; --ink: #f1ede4; --soft: #b3bfce; --brass: #c98a1b; --brass-lit: #ecbb63; --steel: #5b8fd6; --steel-lit: #a9c8f5;
+  --night: #0d1520; --card: #131d2b; --line: #2a384b; --edge: #72839b; --ink: #f1ede4; --soft: #b3bfce; --brass: #c98a1b; --brass-lit: #ecbb63; --steel: #5b8fd6; --steel-lit: #a9c8f5;
   --good: #7fd6a4; --bad: #ff9d8a;
   color-scheme: dark; background: var(--night); color: var(--ink); font: 400 17px/1.55 Hanken, system-ui, sans-serif; -webkit-text-size-adjust: 100%; scroll-padding-top: 72px;
 }
 * { box-sizing: border-box; margin: 0 }
 html { scroll-behavior: smooth }
 body { overflow-x: clip }
-canvas#hall { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 0; opacity: 0; transition: opacity 1.2s; touch-action: pan-y }
-.is3d canvas#hall { opacity: 1 }
+#stage { display: none; position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden }
+.is3d #stage { display: block }
+#hall { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s; touch-action: pan-y; cursor: grab }
+.ready #hall { opacity: 1 }
+.wait { position: absolute; left: 72%; top: 44%; translate: -50%; color: var(--soft); animation: breathe 1.6s infinite alternate }
+.ready .wait { display: none }
+@keyframes breathe { to { opacity: .4 } }
+#tags { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; font-variant-numeric: tabular-nums }
+#tags span { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; will-change: transform; text-shadow: 0 1px 8px var(--night), 0 0 3px var(--night) }
+#tags .when { color: var(--soft); font-size: .95rem }
+#tags b { display: block; font: 600 1.45rem/1.1 Hanken, sans-serif }
+#tags i { font-style: normal; font-size: .88rem; color: var(--ink) }
+#tags .mine b { color: var(--brass-lit) } #tags .other b { color: var(--steel-lit) }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px }
 :focus-visible { outline: 2px solid var(--brass-lit); outline-offset: 3px; border-radius: 4px }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .skip { position: fixed; left: 16px; top: -80px; z-index: 9; background: var(--ink); color: var(--night); padding: 10px 16px; border-radius: 8px }
 .skip:focus { top: 12px }
 h1, h2 { font-family: Bodoni, Georgia, serif; font-weight: 500; line-height: 1.04; letter-spacing: -.015em; text-wrap: balance }
-h1 { font-size: clamp(2.7rem, 6.6vw, 5.6rem) }
+h1 { font-size: clamp(2.3rem, 5.2vw, 4.5rem) }
 h2 { font-size: clamp(1.9rem, 3.4vw, 2.9rem) }
 h3 { font-size: 1.05rem; font-weight: 650; margin-bottom: .35em }
 p { text-wrap: pretty }
 
-header { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 14px max(20px, env(safe-area-inset-left)); pointer-events: none }
+header { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 8px max(20px, env(safe-area-inset-left)); pointer-events: none }
 header > * { pointer-events: auto }
-header::before { content: ''; position: absolute; inset: 0 0 -26px; z-index: -1; background: linear-gradient(var(--night) 35%, transparent); pointer-events: none }
-.name { white-space: nowrap; font: 600 1.25rem/1 Bodoni, serif; text-decoration: none; padding: 8px 0 }
+header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--night); pointer-events: none }
+.name { white-space: nowrap; font: 600 1.25rem/1 Bodoni, serif; text-decoration: none; padding: 12px 0 }
 .name i { font-weight: 400; color: var(--brass-lit) }
-nav { display: flex; gap: 4px }
-nav a { white-space: nowrap; font-size: .93rem; text-decoration: none; padding: 10px 12px; color: var(--soft) }
+nav { display: flex; gap: 4px; align-items: center }
+nav button { appearance: none; background: none; border: 0; color: var(--soft); font: inherit; font-size: .93rem; min-height: 44px; padding: 0 12px; cursor: pointer; white-space: nowrap }
+nav button::after { content: ' off' } nav button[aria-pressed=true]::after { content: ' on' } nav button[aria-pressed=true], nav button:hover { color: var(--ink) }
+nav a { white-space: nowrap; font-size: .93rem; text-decoration: none; padding: 11px 12px; color: var(--soft) }
 nav a:hover { color: var(--ink) }
 
 main { position: relative; z-index: 1; pointer-events: none }
 main .lead, main .card, main .wide { pointer-events: auto }
 section { position: relative }
-.hero { min-height: 100svh; display: flex; align-items: flex-end; padding: 110px clamp(20px, 5vw, 72px) clamp(28px, 7vh, 72px) }
-.lead { max-width: 720px }
-.is3d .hero::before { content: ''; position: absolute; inset: 25% 0 0; background: linear-gradient(transparent, rgba(13, 21, 32, .82) 55%); z-index: -1 }
-.intro { font-size: 1.15rem; color: var(--ink); margin-top: 20px; max-width: 58ch }
+.hero { min-height: 78svh; display: flex; align-items: center; padding: 110px clamp(20px, 5vw, 72px) clamp(28px, 7vh, 72px) }
+.lead { max-width: 620px }
+.is3d .hero { min-height: 100svh }
+.is3d .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13, 21, 32, .9) 30%, transparent 62%); z-index: -1 }
+.intro { font-size: 1.1rem; color: var(--ink); margin-top: 20px; max-width: 58ch }
 .key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 18px 0 26px; color: var(--soft); font-size: .97rem }
 .k::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; background: var(--brass) }
 .k.other::before { background: var(--steel) }
@@ -45,53 +59,52 @@ section { position: relative }
 .go:active { transform: translateY(2px) }
 .sample { margin-top: 18px; padding: 10px 14px; background: #5c1f16; border-radius: 8px; max-width: max-content }
 
-.station { min-height: 150svh; padding: 0 clamp(16px, 5vw, 72px); display: flex; align-items: center }
-.station.right { justify-content: flex-end }
-.station.centre { justify-content: flex-start }
-.card { width: min(100%, 460px); background: color-mix(in srgb, var(--card) 93%, transparent); border-radius: 16px; padding: clamp(20px, 2.4vw, 30px); display: grid; gap: 14px }
+.station { padding: 40px clamp(16px, 5vw, 72px); display: flex; align-items: center; justify-content: center }
+.is3d .station { min-height: 150svh; padding-block: 52px 0 }
+.is3d .station.right { justify-content: flex-end }
+.is3d .station.left { justify-content: flex-start }
+.card { width: min(100%, 640px); background: color-mix(in srgb, var(--card) 94%, transparent); border-radius: 16px; padding: clamp(18px, 2.2vw, 28px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+.is3d .card { width: min(100%, 460px) }
 .card p { color: var(--soft) }
 .card .which { color: var(--brass-lit); font-weight: 600; font-size: .95rem; margin-bottom: -12px }
 .card .asks { font-size: .97rem }
 .card .verdict { font: 500 1.5rem/1.15 Bodoni, serif; color: var(--ink); padding-top: 14px; border-top: 1px solid var(--line) }
 .card .big { color: var(--ink); font-size: 1.16rem; font-weight: 560; line-height: 1.4; font-variant-numeric: tabular-nums; margin-top: -8px }
-.plain { display: none }
-.no3d .plain { display: block }
-.no3d .plain svg { width: 190px; height: auto }
-.no3d .station { min-height: 0; padding-block: 40px; justify-content: center }
-.no3d .station .card { width: min(100%, 640px) }
-.no3d .hero { min-height: 78svh }
-
-.race { position: relative; height: 168px }
+.is3d .plain { display: none }
+.plain svg { width: 190px; height: auto }
+.race { position: relative; height: 192px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
 .race svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
 .race .grid { stroke: var(--line); stroke-width: 1 }
 .race text, .luck text { fill: var(--soft); font: 12px Hanken, sans-serif; font-variant-numeric: tabular-nums }
 .race .l { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
-.race .mine { stroke: var(--brass) } .race .other { stroke: var(--steel) }
-.race circle.mine, .luck circle.me { fill: var(--brass); stroke: var(--card); stroke-width: 2 }
+.race .l.mine { stroke: var(--brass-lit); stroke-width: 2.4 } .race .l.other { stroke: var(--steel) }
+.race text.mine { fill: var(--brass-lit); font-weight: 600 }
+.race .grip rect { fill: var(--ink) } .race .grip path { fill: none; stroke: var(--night); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.race circle.mine, .luck circle.me { fill: var(--brass-lit); stroke: var(--card); stroke-width: 2 }
 .race circle.other { fill: var(--steel); stroke: var(--card); stroke-width: 2 }
 .race .now { stroke: var(--ink); stroke-width: 1; opacity: .55 }
-.race input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; margin: 0 }
+.race input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; margin: 0 }
 .race:has(input:focus-visible) { outline: 2px solid var(--brass-lit); outline-offset: 6px; border-radius: 6px }
-.read { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; white-space: nowrap; gap: 2px 14px; align-items: baseline; font-variant-numeric: tabular-nums; font-size: .95rem; margin-top: 4px }
-.read output { color: var(--ink); font-weight: 600 }
+.read { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; font-variant-numeric: tabular-nums; font-size: .95rem; margin-top: -4px }
+.read b { font-weight: 600; min-width: 5em }
 .read span { color: var(--soft) }
-.read .m::before, .read .o::before { content: ''; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--brass); vertical-align: 4px; margin-right: 7px }
+.read .m::before, .read .o::before { content: ''; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--brass-lit); vertical-align: 4px; margin-right: 7px }
 .read .o::before { background: var(--steel) }
-.versus { display: inline-flex; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 3px; justify-self: start }
-.versus button { appearance: none; border: 0; background: none; color: var(--soft); font: inherit; font-size: .92rem; min-height: 40px; padding: 0 14px; border-radius: 8px; cursor: pointer }
-.versus button[aria-pressed=true] { background: #26364a; color: var(--ink) }
+.read button { appearance: none; border: 0; background: none; color: var(--brass-lit); font: inherit; font-weight: 600; min-height: 44px; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em }
+.hint { font-size: .93rem; margin-top: -8px }
+.card .at { color: var(--ink); font-weight: 560; font-variant-numeric: tabular-nums }
 
-.checks { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 14px; font-size: .95rem }
-.checks li { display: flex; gap: 8px; color: var(--soft) }
-.checks .yes span { color: var(--good) } .checks .no span { color: var(--bad) }
-.luck[hidden] { display: none }
+.checks { padding: 0 0 0 1.2em; margin: 12px 0; font-size: .97rem; color: var(--ink) }
+.checks li::marker { color: var(--soft) }
+.luck { margin: 14px 0 }
 .luck figcaption { font-size: .95rem; color: var(--ink); margin-bottom: 6px }
 .luck svg { width: 100%; display: block; overflow: visible }
-.luck rect { fill: #51647d }
-.luck path.me { stroke: var(--brass); stroke-width: 2 }
+.luck rect { fill: #6c819d }
+.luck path.me { stroke: var(--brass-lit); stroke-width: 2 }
 details { border-top: 1px solid var(--line) }
+.code[hidden] { display: none }
 summary { cursor: pointer; padding: 13px 0 2px; font-weight: 600; min-height: 44px }
-details p { font-size: .97rem; margin-top: 8px }
+details p { font-size: .97rem; margin-top: 8px } details p b { color: var(--ink); font-weight: 600 }
 .covers { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 7px; font-size: .92rem; color: var(--soft) }
 .covers b { font-weight: 560; color: var(--ink) }
 .covers i { font-style: normal; display: block }
@@ -103,7 +116,7 @@ details p { font-size: .97rem; margin-top: 8px }
 .dial { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
 .dial legend { float: left; margin-right: 14px; color: var(--soft) }
 .dial input { position: absolute; opacity: 0 }
-.dial span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; font-variant-numeric: tabular-nums }
+.dial span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 9px; cursor: pointer; font-variant-numeric: tabular-nums }
 .dial input:checked + span { background: var(--brass-lit); border-color: var(--brass-lit); color: #1c1407; font-weight: 600 }
 .dial input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px }
 .scroll { overflow-x: auto }
@@ -116,7 +129,7 @@ tbody th a:hover span { text-decoration: underline }
 .flat { width: 66px; height: 49px; flex: none; fill: none; stroke-linecap: round; stroke-linejoin: round }
 .flat .post { stroke: #6d7f96; stroke-width: 3 } .flat .beam { stroke: var(--brass-lit); stroke-width: 3.4 } .flat .cord { stroke: #6d7f96; stroke-width: 1.2 } .flat .pin { fill: var(--brass-lit) }
 .flat path.mine { fill: var(--brass) } .flat path.other { fill: var(--steel) }
-.tag { color: var(--soft) } .tag.beat { color: var(--good) } .tag.lost { color: var(--ink) }
+.tag { color: var(--ink) } .tag.beat { color: var(--good) } .tag.lost { color: var(--bad) }
 .locks { font-size: .92rem } .locks th, .locks td { white-space: normal; padding: 9px 10px 9px 0; vertical-align: top; text-align: left }
 .locks small { display: block; font-weight: 400; color: var(--soft); font-size: .84rem; margin-top: 2px }
 pre { overflow-x: auto; background: var(--night); border-radius: 8px; padding: 13px 15px; margin: 10px 0; user-select: all }
@@ -125,28 +138,32 @@ code { font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--i
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 30px 40px; color: var(--soft) }
 .columns h3 { color: var(--ink) }
 .links { margin-top: 12px }
+footer a { display: inline-block; padding: 4px 0 }
 footer { position: relative; z-index: 1; background: var(--night); color: var(--soft); font-size: .92rem; padding: 26px clamp(20px, 5vw, 72px) 44px; border-top: 1px solid var(--line) }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  h1 { font-size: 2.1rem } .is3d .hero { padding-block: 64px 16px } .lead { max-width: 54% } .key { display: none } .intro { font-size: .98rem; margin: 10px 0 14px } #tags b { font-size: 1.1rem }
+  .is3d .card { width: 48% }
+}
 @media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
   :root { font-size: 16.5px; --band: 42svh }
-  nav a:nth-child(2) { display: none }
-  .name { font-size: 1.12rem } nav a { padding: 10px 8px }
+  nav a:nth-child(3) { display: none }
+  .name { font-size: 1.06rem } nav { gap: 0 } nav a, nav button { padding: 11px 7px; font-size: .88rem }
   /* On a phone the scale stays in the top of the screen and the cards slide underneath it */
   .is3d { scroll-padding-top: calc(var(--band) + 8px) }
-  .is3d canvas#hall { height: var(--band); z-index: 2; box-shadow: 0 10px 24px 4px var(--night); transition: opacity .35s, visibility .35s }
-  .is3d.insheet canvas#hall { opacity: 0; visibility: hidden }
-  .is3d header::before { bottom: -14px; background: linear-gradient(var(--night) 30%, rgba(13, 21, 32, .72) 70%, transparent) }
-  .is3d.insheet header::before { background: var(--night) }
-  .is3d .hero { min-height: 0; padding-top: calc(var(--band) + 26px); padding-bottom: 60px }
+  .is3d #stage { height: var(--band); z-index: 2; background: var(--night); box-shadow: 0 10px 24px 4px var(--night); transition: opacity .35s, visibility .35s }
+  .is3d.insheet #stage { opacity: 0; visibility: hidden }
+  .wait { left: 50% }
+  #tags b { font-size: 1.15rem } #tags .when, #tags i { font-size: .82rem }
+  .is3d .hero { min-height: 0; padding-top: calc(var(--band) + 18px); padding-bottom: 48px }
   .is3d .hero::before { display: none }
-  .is3d .station { min-height: 0; padding: 0 10px 30svh }
+  .is3d .station { min-height: 0; padding: 0 10px 18svh }
   .is3d .sheet { scroll-margin-top: calc(0px - var(--band) + 50px) }
-  .station, .station.right, .station.centre { justify-content: center }
-  .card { width: min(100%, 620px); background: var(--card) }
-  .race { height: 150px }
-  .read { justify-content: start; column-gap: 20px } .read output { grid-column: 1 / -1 }
-  .checks { grid-template-columns: 1fr }
-  .versus { justify-self: stretch } .versus button { flex: 1; padding: 0 6px }
+  h1 { font-size: clamp(1.9rem, 7.6vw, 3rem) } .intro { font-size: 1.02rem; margin-top: 12px } .key { margin: 12px 0 18px; gap: 3px 18px; font-size: .92rem }
+  .is3d .station.left, .is3d .station.right { justify-content: center }
+  .is3d .card { width: min(100%, 620px); background: var(--card) }
+  .race { height: 176px }
+  #tags .when { transform: none !important; left: auto; right: 14px; top: 58px }
   .locks tbody td:nth-child(2) { color: var(--soft) } .locks tbody tr { gap: 2px 10px }
   .dial legend { float: none; width: 100%; margin-bottom: 8px } .dial label { flex: 1 } .dial span { width: 100%; justify-content: center }
   thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; display: block }
@@ -158,4 +175,5 @@ footer { position: relative; z-index: 1; background: var(--night); color: var(--
   tbody td:last-child { grid-column: 1 / -1; padding-top: 2px }
   tbody td[data-label]::before { content: attr(data-label) ' '; color: var(--soft); font-size: .92rem }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important; animation: none !important } }
+@media (max-width: 372px) { nav button { display: none } }
