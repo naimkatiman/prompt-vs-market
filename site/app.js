@@ -1,4 +1,4 @@
-import { START, flatScale, money, monthName, station, tilt } from './shared.js'
+import { START, flatScale, money, monthName, pct, station, tilt } from './shared.js'
 
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)]
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -92,6 +92,24 @@ for (const input of $$('.dial input')) input.onchange = () => {
     $('svg', row).outerHTML = flatScale(tilt(a, b))
   }
 }
+
+// ---- the live test: newest scores straight from the repository, or the copy that came with the page
+async function liveScores() {
+  const get = u => fetch(u, { cache: 'no-cache' }).then(x => (x.ok ? x.json() : null)).catch(() => null)
+  const live = (await get('https://raw.githubusercontent.com/naimkatiman/prompt-vs-market/main/data/live.json')) ?? (await get('data/live.json'))
+  const lock = live?.locks.at(-1), n = lock?.dates.length ?? 0
+  if (n > 1) {
+    const sign = x => (x >= 0 ? '+' : '') + pct(x)
+    let right = 0, calls = 0
+    for (const row of $$('[data-basket]')) {
+      const b = lock.baskets[row.dataset.basket], m = lock.market[b.length - 1], a = b.at(-1) - m, claim = row.children[1].textContent
+      $('[data-score]', row).textContent = `${sign(b.at(-1) - 1)}, S&P ${sign(m - 1)}`
+      if (/beat|trail/.test(claim)) { calls++; if (a > 0 === /beat/.test(claim)) right++ }
+    }
+    $('#live').textContent = `After ${n - 1} trading ${n === 2 ? 'day' : 'days'}, ${right} of its ${calls} calls to beat or trail the market are on the right side.${n < 250 ? ' That is far too early to mean anything.' : ''}`
+  } else if (n === 1) $('#live').textContent = `Bought at the close on ${lock.start}. The first score comes after the next trading day.`
+}
+if ($('#live')) liveScores()
 
 // ---- 3D, only where it can run, and only after the words are on screen
 const wants = !new URLSearchParams(location.search).has('flat') && (() => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2') } catch { return false } })()

@@ -41,7 +41,7 @@
 </section>
 <section class="station centre" id="next" data-stop="11" aria-labelledby="hnext">
 <div class="card">
-<h2 id="hnext">The fair test of Claude itself has only just started</h2>
+<h2 id="hnext">The fair test of Claude itself has only just begun</h2>
 <p>The results above test fixed rules, not Claude. Ask an AI today what to buy in 2015 and it already knows what happened next, so old picks prove nothing.</p>
 {{live}}
 </div>
@@ -50,10 +50,11 @@
 <div class="wide">
 <h2 id="hhow">How it was tested, and where it could be wrong</h2>
 <div class="columns">
-<div><h3>The rules are ours</h3><p>A prompt is not a trading rule. We wrote one rule for each, saved them on {{rules}} before the first run on real prices, and show what each rule leaves out. Another reading of the same prompt could do better or worse.</p></div>
+<div><h3>The rules are ours</h3><p>A prompt is not a trading rule. We wrote one rule for each, saved them on {{rules}}, before the first run on real prices, and show what each rule leaves out. Another reading of the same prompt could do better or worse. The rules were written in 2026, by an AI that knows how these years went, so even this test of the past isn't fully blind.</p></div>
 <div><h3>No peeking</h3><p>Each decision uses only prices and company accounts published by that day, and trades at the next day's close. A test changes all future prices and checks that no past trade moves.</p></div>
 <div><h3>Luck is counted</h3><p>We tried {{tries}} versions in total. A lead only counts as too big for luck if the best of that many worthless rules would match it less than 5% of the time. Each rule also faces {{randoms}} copies of itself that trade on the same days with random stocks.</p></div>
 <div><h3>Some dead companies are missing</h3><p>Free prices cover {{covered}} of the S&amp;P 500's members in {{coverYear}} and {{coveredNow}} now. The rest were bought or failed. Held equally, the stocks we have did {{kindness}} than a real fund that holds the full list, so read every result with that in mind.</p></div>
+<div><h3>These years favoured giants</h3><p>The S&amp;P 500 gives the biggest companies the most weight, and they led. It made {{marketYear}} a year. A fund holding the same companies in equal parts made {{equalYear}}. Most of our rules hold equal parts, so also look at how they did against random picks.</p></div>
 <div><h3>What it leaves out</h3><p>Taxes, and the gap between the price you see and the price you get in a fast market. Sector names come from regulator codes and differ a little from the official ones.</p></div>
 <div><h3>Not advice</h3><p>This is a study of prompts. It isn't investment advice, and past results don't predict the future. No firm named in the prompts, nor Anthropic, made or approved it.</p></div>
 </div>

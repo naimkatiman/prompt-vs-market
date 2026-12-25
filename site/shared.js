@@ -33,7 +33,7 @@ export function verdict(info, r) {
   }
   if (info.kind === 'portfolio') {
     const { short, long } = r.portfolio, a = short.main.sharpe > short.plain.sharpe, b = long.main.sharpe > long.plain.sharpe
-    return a && b ? { key: 'beat', word: 'Better than a plain mix' } : a || b ? { key: 'even', word: 'No clear difference' } : { key: 'lost', word: 'Worse than a plain mix' }
+    return a && b ? { key: 'beat', word: 'Better than a plain mix' } : a || b ? { key: 'even', word: 'No clear difference' } : { key: 'lost', word: 'No better than a plain mix' }
   }
   const y = r.risk[0].years, good = y.filter(x => x.after > x.before).length
   return good >= (y.length * 2) / 3 ? { key: 'beat', word: 'Did its job' } : good >= y.length / 2 ? { key: 'even', word: 'Helped in some years' } : { key: 'lost', word: 'Did not help' }

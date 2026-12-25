@@ -26,9 +26,10 @@ jobs:
       - run: node engine/diagnose.js
       - run: npm run backtest
       - run: npm run build
+      - run: node scripts/readme.js
       - name: Save the results
         run: |
-          git add data
+          git add data README.md
           git diff --cached --quiet && { echo "Nothing new."; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

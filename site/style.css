@@ -117,6 +117,10 @@ tbody th a:hover span { text-decoration: underline }
 .flat .post { stroke: #6d7f96; stroke-width: 3 } .flat .beam { stroke: var(--brass-lit); stroke-width: 3.4 } .flat .cord { stroke: #6d7f96; stroke-width: 1.2 } .flat .pin { fill: var(--brass-lit) }
 .flat path.mine { fill: var(--brass) } .flat path.other { fill: var(--steel) }
 .tag { color: var(--soft) } .tag.beat { color: var(--good) } .tag.lost { color: var(--ink) }
+.locks { font-size: .92rem } .locks th, .locks td { white-space: normal; padding: 9px 10px 9px 0; vertical-align: top; text-align: left }
+.locks small { display: block; font-weight: 400; color: var(--soft); font-size: .84rem; margin-top: 2px }
+pre { overflow-x: auto; background: var(--night); border-radius: 8px; padding: 13px 15px; margin: 10px 0; user-select: all }
+code { font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink) }
 .note { font-size: .95rem }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 30px 40px; color: var(--soft) }
 .columns h3 { color: var(--ink) }
@@ -142,6 +146,7 @@ footer { position: relative; z-index: 1; background: var(--night); color: var(--
   .read { grid-template-columns: 1fr 1fr } .read output { grid-column: 1 / -1 }
   .checks { grid-template-columns: 1fr }
   .versus { justify-self: stretch } .versus button { flex: 1; padding: 0 6px }
+  .locks tbody td:nth-child(2) { color: var(--soft) } .locks tbody tr { gap: 2px 10px }
   .dial legend { float: none; width: 100%; margin-bottom: 8px } .dial label { flex: 1 } .dial span { width: 100%; justify-content: center }
   thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; display: block }
   .scroll { overflow: visible }

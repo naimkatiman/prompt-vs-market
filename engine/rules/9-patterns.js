@@ -50,24 +50,26 @@ export function make(panel, months, p) {
 
 // Do patterns repeat? For each stock, is its best weekday (and best month) in the first half also its best in the second half?
 export function repeats(panel, from, split, to) {
-  const best = (s, a, b, bin, bins) => {
+  // The average stock's move each day, so that a month that was good for everyone can be taken out
+  const all = panel.dates.map((_, i) => { let t = 0, n = 0; for (const s of panel.stocks) if (i > s.first && i <= s.last) { t += Math.log(s.adj[i] / s.adj[i - 1]); n++ } return n ? t / n : 0 })
+  const best = (s, a, b, bin, bins, against) => {
     const sum = new Array(bins).fill(0), n = new Array(bins).fill(0)
-    for (let i = Math.max(a, s.first + 1); i <= Math.min(b, s.last); i++) { const k = bin(panel.dates[i]); sum[k] += Math.log(s.adj[i] / s.adj[i - 1]); n[k]++ }
+    for (let i = Math.max(a, s.first + 1); i <= Math.min(b, s.last); i++) { const k = bin(panel.dates[i]); sum[k] += Math.log(s.adj[i] / s.adj[i - 1]) - (against ? all[i] : 0); n[k]++ }
     if (n.some(x => x < 60)) return -1
     let w = 0
     for (let k = 1; k < bins; k++) if (sum[k] / n[k] > sum[w] / n[w]) w = k
     return w
   }
   const out = {}
-  for (const [name, bin, bins] of [['weekday', d => new Date(d).getUTCDay() - 1, 5], ['month', d => Number(d.slice(5, 7)) - 1, 12]]) {
-    let same = 0, all = 0
+  for (const [name, bin, bins, against] of [['weekday', d => new Date(d).getUTCDay() - 1, 5], ['month', d => Number(d.slice(5, 7)) - 1, 12], ['monthAgainst', d => Number(d.slice(5, 7)) - 1, 12, true]]) {
+    let same = 0, count = 0
     for (const s of panel.stocks) {
-      const x = best(s, from, split - 1, bin, bins), y = best(s, split, to, bin, bins)
+      const x = best(s, from, split - 1, bin, bins, against), y = best(s, split, to, bin, bins, against)
       if (x < 0 || y < 0) continue
-      all++
+      count++
       if (x === y) same++
     }
-    out[name] = { same, all, share: same / all, chance: 1 / bins }
+    out[name] = { same, all: count, share: same / count, chance: 1 / bins }
   }
   return out
 }
