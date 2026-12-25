@@ -13,15 +13,15 @@ What $10,000 became from 2012-01-03 to 2026-11-30, after trading costs:
 
 | Prompt | It made | Its opponent made | Verdict |
 |---|---:|---:|---|
-| 1. Stock screener | $42,701 | $74,105 (S&P 500) | Lost to the market |
-| 2. Cash flow valuation | $95,655 | $74,105 (S&P 500) | Ahead, but not proven |
-| 3. Risk report | $9,013 | $8,799 (left alone) | Did its job |
-| 4. Earnings preview | $35,367 | $74,105 (S&P 500) | Lost to the market |
+| 1. Stock screener | $50,267 | $74,105 (S&P 500) | Behind, but it could be luck |
+| 2. Cash flow valuation | $103,859 | $74,105 (S&P 500) | Ahead, but it could be luck |
+| 3. Risk report | $9,005 | $8,794 (left alone) | Did its job |
+| 4. Earnings preview | $35,367 | $74,105 (S&P 500) | Clearly behind the market |
 | 5. Portfolio builder | $37,248 | $38,688 (60/40 mix) | No better than a plain mix |
-| 6. Chart reader | $36,513 | $74,105 (S&P 500) | Lost to the market |
-| 7. Dividend income | $60,957 | $74,105 (S&P 500) | Lost to the market |
-| 8. Competitor comparison | $76,251 | $74,105 (S&P 500) | Ahead, but not proven |
-| 9. Pattern finder | $45,410 | $74,105 (S&P 500) | Lost to the market |
+| 6. Chart reader | $37,975 | $74,105 (S&P 500) | Behind, but it could be luck |
+| 7. Dividend income | $60,836 | $74,105 (S&P 500) | Behind, but it could be luck |
+| 8. Competitor comparison | $76,734 | $74,105 (S&P 500) | No real difference |
+| 9. Pattern finder | $45,626 | $74,105 (S&P 500) | Behind, but it could be luck |
 
 Prompt 3 shows $10,000 at the worst moment of a typical year, so a smaller fall is better.
 <!-- /results -->
