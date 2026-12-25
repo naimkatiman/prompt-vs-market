@@ -174,4 +174,6 @@ test('a wrong dividend adjustment is replaced by price plus dividend', () => {
   near(r.adj[3], 10.4)
   const spin = repairAdjusted({ date: ['a', 'b'], close: [10, 10.4], adj: [6, 10.4], dividends: [['b', 4]], splits: [['b', 1.3]] })
   near(spin.adj[1] / spin.adj[0], 1.04)
+  const special = repairAdjusted({ date: ['a', 'b'], close: [10, 7], adj: [8.4, 7], dividends: [['b', 1.4]], splits: [['b', 0.5]] })
+  assert.equal(special.fixed.length, 0)
 })

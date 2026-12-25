@@ -12,12 +12,15 @@ const nan = n => new Float64Array(n).fill(NaN)
 export function repairAdjusted(c) {
   const paid = new Map(), fixed = []
   for (const [d, v] of c.dividends ?? []) paid.set(d, (paid.get(d) ?? 0) + v)
-  for (const [d] of c.splits ?? []) if (paid.get(d) > 0.05 * (c.close[c.date.indexOf(d)] ?? Infinity)) paid.delete(d) // a spin-off booked twice, as a split and as a dividend
+  const split = new Set((c.splits ?? []).map(([d]) => d))
   let scale = 1
   const adj = c.adj.slice()
   for (let i = c.adj.length - 1; i > 0; i--) {
     adj[i] = c.adj[i] * scale
-    const said = c.adj[i] / c.adj[i - 1], sum = (c.close[i] + (paid.get(c.date[i]) ?? 0)) / c.close[i - 1]
+    const said = c.adj[i] / c.adj[i - 1], cash = paid.get(c.date[i]) ?? 0
+    let sum = (c.close[i] + cash) / c.close[i - 1]
+    // A spin-off can be booked as a split, a dividend, or by mistake as both. The calmest of the three readings is taken.
+    if (split.has(c.date[i]) && cash > 0.05 * c.close[i]) sum = [said, sum, c.close[i] / c.close[i - 1]].sort((a, b) => Math.abs(Math.log(a)) - Math.abs(Math.log(b)))[0]
     if (Math.abs(said / sum - 1) > 0.05) { fixed.push([c.date[i], said, sum]); scale *= said / sum }
   }
   if (adj.length) adj[0] = c.adj[0] * scale
