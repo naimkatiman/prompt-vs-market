@@ -23,6 +23,7 @@ jobs:
         with: { path: .cache, key: "market-${{ github.run_id }}", restore-keys: market- }
       - run: npm run members || echo "Keeping the saved member list"
       - run: npm run download
+      - run: node engine/diagnose.js
       - run: npm run backtest
       - run: npm run build
       - name: Save the results
