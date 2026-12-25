@@ -23,7 +23,8 @@ test('the saved results tell one story: verdicts follow from the numbers', { ski
     if (info.kind !== 'picks') continue
     const p = r.prompts[info.id]
     assert.equal(p.ahead, s.mine.at(-1) > s.market.at(-1), `prompt ${info.id}`)
-    assert.equal(v.key === 'lost', !p.ahead)
+    if (['lost', 'behind'].includes(v.key)) assert.ok(!p.ahead)
+    if (v.key === 'even') assert.ok(p.ahead)
     assert.equal(v.key === 'beat', p.ahead && p.beatsRandom && p.held && p.beyondLuck)
     assert.equal(p.copies.length, r.randoms)
     assert.ok(Math.abs((s.mine.at(-1) / 10000) ** (12 / r.months.length) - 1 - p.yearly) < 5e-4)

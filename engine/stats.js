@@ -33,9 +33,10 @@ export function luck(leads, { draws = 10_000, block = 12, seed = 11 } = {}) {
     best[d] = top
   }
   best.sort()
+  const bar = best[Math.ceil(draws * 0.95) - 1] // what the best of these worthless rules reaches once in 20 times
   return leads.map((_, k) => {
     let lo = 0, hi = draws
     while (lo < hi) { const m = (lo + hi) >> 1; if (best[m] < score[k]) lo = m + 1; else hi = m }
-    return { lead: (Math.exp(mu[k] * 12) - 1), score: score[k], alone: (alone[k] + 1) / (draws + 1), amongAll: (draws - lo + 1) / (draws + 1) }
+    return { lead: (Math.exp(mu[k] * 12) - 1), score: score[k], alone: (alone[k] + 1) / (draws + 1), amongAll: (draws - lo + 1) / (draws + 1), needed: Math.exp(bar * noise[k] * 12) - 1 }
   })
 }

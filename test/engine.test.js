@@ -12,6 +12,7 @@ import { advise } from '../engine/rules/3-risk.js'
 import { raised } from '../engine/rules/7-dividend.js'
 import { fakeMarket } from '../engine/fake.js'
 import * as rules from '../engine/run.js'
+import { check, fresh, guard } from '../engine/run.js'
 
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`)
 
@@ -176,4 +177,24 @@ test('a wrong dividend adjustment is replaced by price plus dividend', () => {
   near(spin.adj[1] / spin.adj[0], 1.04)
   const special = repairAdjusted({ date: ['a', 'b'], close: [10, 7], adj: [8.4, 7], dividends: [['b', 1.4]], splits: [['b', 0.5]] })
   assert.equal(special.fixed.length, 0)
+})
+
+test('nothing is saved when prices stopped, data went missing or a verdict changed by itself', () => {
+  const dates = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'], spells = [['1996-01-02', '9999-12-31']]
+  const panel = (late, end = 3) => ({ dates, funds: { SPY: { last: end } }, stocks: Array.from({ length: 10 }, (_, k) => ({ id: `S${k}`, spells, last: k < late ? 1 : 3 })) })
+  assert.deepEqual(fresh(panel(3), '2026-12-26'), [])
+  assert.match(fresh(panel(4), '2026-12-26').join(), /4 members have no recent price/)
+  assert.match(fresh(panel(0, 1), '2026-12-26').join(), /SPY stops/)
+  assert.match(fresh(panel(0), '2027-01-20').join(), /Prices stop/)
+  const r = (verdict, priced = 495) => ({ from: 'a', months: [1, 2], covered: [{ year: '2026', members: 500, priced, booked: 480 }], market: { yearly: 0.14, g: [1.01] }, prompts: { 1: { verdict, g: [1.01], facts: { fewest: 10 } } } })
+  assert.deepEqual(guard(r('behind'), r('behind')), [])
+  assert.match(guard(r('beat'), r('behind')).join(), /went from behind to beat/)
+  assert.match(guard(r('behind', 480), r('behind')).join(), /480 priced/)
+})
+test('a win and a loss both have to be more than luck', () => {
+  const p = (yearly, x) => ({ versus: 0.01, ...x, variants: [{ yearly, after: 0.2, luck: { amongAll: 0.01, trailing: 0.01 } }] }), spy = { yearly: 0.1, after: 0.1 }
+  assert.equal(check(p(0.2), spy).verdict, 'beat'); assert.equal(check(p(0.05), spy).verdict, 'lost')
+  assert.equal(check(p(0.2, { versus: 0.2 }), spy).verdict, 'unproven'); assert.equal(check(p(0.103, { versus: 0.2 }), spy).verdict, 'level')
+  const q = p(0.05); q.variants[0].luck.trailing = 0.3
+  assert.equal(check(q, spy).verdict, 'behind')
 })

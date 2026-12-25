@@ -49,4 +49,7 @@ export function loadUniverse({ from = '2011-12-01', intervals, renames } = {}) {
   return [...members.values()].sort((a, b) => (a.id < b.id ? -1 : 1))
 }
 
+// The usual sector of today's members (data/sectors.csv). Earlier members fall back on the regulator's industry code.
+export const SECTORS = Object.fromEntries(parseCsv(readFileSync(new URL('sectors.csv', root), 'utf8')).map(r => [r.ticker, r.sector]))
+
 export const isMember = (m, date) => m.spells.some(([a, b]) => a <= date && date < b)

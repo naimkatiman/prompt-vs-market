@@ -4,7 +4,7 @@
     {
       "id": 1, "short": "Stock screener", "title": "A Goldman Sachs-Level Stock Screener", "kind": "picks",
       "asks": "Act as a bank's senior analyst and list the ten stocks that best fit me, with a price target and a stop.",
-      "rule": "Among S&P 500 companies that make a profit and are cheaper than half their sector on price to earnings, rank six things equally: earnings for the price, sales growth over up to five years, low debt, an affordable dividend, profit margin over three years, and a calm share price. Hold the top ten for 12 months. A quarter of the money is picked again every three months.",
+      "rule": "Among S&P 500 companies that make a profit and are cheaper than half their sector on price to earnings, rank six things equally: earnings for the price, sales growth over up to five years, low debt (banks get the middle mark, because deposits aren't counted as debt), an affordable dividend, profit margin over three years, and a calm share price. Hold the top ten for 12 months. A quarter of the money is picked again every three months.",
       "covers": [
         ["Price to earnings against the sector", "yes"], ["Five-year sales growth", "yes"], ["Debt check", "yes"], ["Dividend and payout", "yes"],
         ["Moat rating", "part", "Profit margin stands in for a moat."], ["Risk score", "part", "The past year's price swings."],
@@ -14,7 +14,7 @@
     {
       "id": 2, "short": "Cash flow valuation", "title": "A Morgan Stanley-Style DCF Valuation Deep Dive", "kind": "picks",
       "asks": "Act as an investment banker, forecast a company's cash for five years, and say if the stock is undervalued.",
-      "rule": "Value every S&P 500 company outside finance and property the same way. Sales grow at their past rate (between -2% and 15%), fading towards 2.5%. Cash margin is the three-year average. The required return uses the 10-year Treasury yield, the stock's own swings against the market, and its debt. The end value averages both methods the prompt names. Hold the 20 stocks with the most value for the price for 12 months, a quarter of the money re-picked every three months.",
+      "rule": "Value every S&P 500 company outside finance and property the same way. Sales grow at their past rate (between -2% and 15%), fading towards 2.5%. Cash margin is the three-year average. The required return uses the 10-year Treasury yield, the stock's own swings against the market, and its debt. The end value averages both methods the prompt names. Power and oil companies whose building costs are clearly incomplete in the accounts are left out. Hold the 20 stocks with the most value for the price for 12 months, a quarter of the money re-picked every three months.",
       "covers": [
         ["Five-year sales forecast", "yes"], ["Yearly free cash flow", "yes"], ["Cost of capital", "yes"], ["Both end-value methods", "yes"], ["Value against price", "yes"],
         ["Sensitivity table", "part", "Two versions change the growth and return assumptions."], ["Margin forecast", "part", "The past average, not a view on the future."], ["What could break the model", "no", "Needs judgment, not a rule."]
@@ -33,7 +33,7 @@
     {
       "id": 4, "short": "Earnings preview", "title": "A JPMorgan-Level Earnings Breakdown", "kind": "picks",
       "asks": "Act as a research analyst before a company reports, and tell me to buy before, sell before, or wait.",
-      "rule": "Buy five trading days before a report if profit per share grew in at least three of the last four quarters and the stock beat the market after at least three of its last four reports. Sell the day after the report. Each play gets 5% of the money, up to 20 at once. The rest stays in the S&P 500.",
+      "rule": "Buy five trading days before a report, as if the date had been announced by then, if profit per share grew in at least three of the last four quarters and the stock beat the market after at least three of its last four reports. Sell the day after the report. Each play gets 5% of the money, up to 20 at once. The rest stays in the S&P 500.",
       "covers": [
         ["Reaction to the last four reports", "yes"], ["Buy before or wait", "yes"],
         ["Beat or miss history", "part", "Compared with the same quarter a year before. Past forecasts aren't free."],
@@ -70,7 +70,7 @@
     {
       "id": 8, "short": "Competitor comparison", "title": "A Bain-Style Competitive Advantage Analysis", "kind": "picks",
       "asks": "Act as a strategy consultant, compare the top companies in a sector, and name the single best stock.",
-      "rule": "In every sector, take the seven biggest S&P 500 companies and rank them on profit margin, sales growth over three years, profit on the money invested, and research spending. Buy the winner of each sector and hold it for 12 months, a quarter of the money re-picked every three months.",
+      "rule": "In each of the eleven sectors, take the seven biggest S&P 500 companies and rank them on profit margin, sales growth over three years, profit on the money invested, and research spending. Buy the winner of each sector and hold it for 12 months, a quarter of the money re-picked every three months.",
       "covers": [
         ["Top five to seven rivals", "yes"], ["Margin comparison", "yes"], ["Research spending", "yes"], ["One best pick", "yes"],
         ["Market share", "part", "Growing faster than rivals means winning share."], ["Management quality", "part", "Profit on the money invested."],

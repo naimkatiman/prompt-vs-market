@@ -18,8 +18,8 @@ panel.stocks.forEach(cleanSpikes)
 const plain = s => new Set(String(s).toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !['inc', 'corp', 'the', 'company', 'group', 'holdings', 'plc', 'ltd', 'international', 'corporation', 'incorporated', 'and', 'technologies', 'financial', 'energy', 'global', 'industries', 'class'].includes(w)))
 console.log('NAMES THAT SHARE NO WORD (member list | price source | accounts)')
 for (const s of panel.stocks) {
-  const a = plain(s.name), b = plain(names[s.yahoo]), c = plain(accounts[s.yahoo]?.name)
-  if (s.last - s.first > 300 && s.spells.some(([x, y]) => y > '2012-01-03' && panel.dates[s.first] < y) && ![...a].some(w => b.has(w)) || (0 && c.size && ![...a].some(w => c.has(w)))) console.log(`${s.id} | ${s.name} | ${names[s.yahoo]} | ${accounts[s.yahoo]?.name} | ${s.spells.map(x => x.join('..')).join(' ')} | first ${panel.dates[s.first]} last ${panel.dates[s.last]}`)
+  const a = plain(s.name), b = plain(names[s.yahoo])
+  if (s.last - s.first > 300 && s.spells.some(([x, y]) => y > '2012-01-03' && panel.dates[s.first] < y) && ![...a].some(w => b.has(w))) console.log(`${s.id} | ${s.name} | ${names[s.yahoo]} | ${accounts[s.yahoo]?.name} | ${s.spells.map(x => x.join('..')).join(' ')} | first ${panel.dates[s.first]} last ${panel.dates[s.last]}`)
 }
 console.log('SHARES THAT DO NOT MATCH PROFIT / PROFIT PER SHARE')
 for (const m of monthEnds(panel, START, '2026-11-01').filter((_, k) => k % 12 === 0)) {

@@ -1,9 +1,11 @@
 // Lines every stock up on the same trading days and answers "what was known on this day?"
-import { isMember } from './universe.js'
+import { SECTORS, isMember } from './universe.js'
 import { sector } from './sec.js'
 
 // Tickers that now belong to another company while the old one was still a member in our years
 const REUSED = new Set(['EP', 'CPWR'])
+// Two share classes of one company. The second is left out whenever the first can be bought.
+const TWINS = { GOOG: 'GOOGL', FOX: 'FOXA', NWS: 'NWSA', UA: 'UAA', DISCK: 'DISCA' }
 
 const nan = n => new Float64Array(n).fill(NaN)
 
@@ -58,7 +60,7 @@ export function buildPanel({ universe, charts, accounts = {}, calendar = 'SPY' }
     s.repaired = whole.fixed
     if (s.first < 0) continue
     const a = accounts[m.yahoo]
-    stocks.push({ ...m, ...s, k: stocks.length, dividends: c.dividends, splits: c.splits, books: a ? new Books(a, c.splits) : null, sector: sector(a?.sic) })
+    stocks.push({ ...m, ...s, k: stocks.length, dividends: c.dividends, splits: c.splits, books: a ? new Books(a, c.splits) : null, sector: SECTORS[m.id] ?? sector(a?.sic) })
   }
   return { dates, at, stocks, funds }
 }
@@ -66,10 +68,12 @@ export function buildPanel({ universe, charts, accounts = {}, calendar = 'SPY' }
 // Members on day i with a price that day and at least a year of prices before it.
 export function eligible(panel, i, back = 252) {
   const d = panel.dates[i]
-  return panel.stocks.filter(s => s.first >= 0 && s.first <= i - back && s.last >= i && isMember(s, d))
+  const list = panel.stocks.filter(s => s.first >= 0 && s.first <= i - back && s.last >= i && isMember(s, d))
+  const here = new Set(list.map(s => s.id))
+  return list.filter(s => !here.has(TWINS[s.id]))
 }
 
-// Bad prices show up as a jump that is undone a day or two later. Those days are flattened and counted.
+// Bad prices show up as a jump that is undone the next day. Those days are flattened and counted.
 export function cleanSpikes(s) {
   let fixed = 0
   for (let i = s.first + 1; i < s.last; i++) {
@@ -125,7 +129,7 @@ export class Books {
     const n = this.latest('shares', date), implied = this.latest('net', date) / this.latest('eps', date)
     if (!(n > 0)) return implied > 0 ? implied : NaN
     if (implied > 0 && Number.isFinite(implied)) {
-      for (const f of [1, 1e3, 1e6, 1e-3, 1e-6]) if ((n * f) / implied > 1 / 30 && (n * f) / implied < 30) return n * f
+      for (const f of [1, 1e3, 1e6, 1e-3, 1e-6]) if ((n * f) / implied > 1 / 4 && (n * f) / implied < 4) return n * f
       return NaN
     }
     return n / this.splitAfter(date) < 2e6 ? NaN : n

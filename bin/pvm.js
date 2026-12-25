@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fetchChart } from '../engine/yahoo.js'
-import { scoreLock } from '../engine/score.js'
+import { getCharts, scoreLock } from '../engine/score.js'
 import { money, pct, station, verdict } from '../site/shared.js'
 
 const [cmd = 'results', ...rest] = process.argv.slice(2), MINE = 'my-picks.json'
@@ -28,16 +28,16 @@ if (cmd === 'results') {
   lock.seal = stamp(lock)
   book.locks.push(lock)
   writeFileSync(MINE, JSON.stringify(book, null, 1))
-  say(`Locked ${tickers.join(', ')} in equal parts, bought at the next close.\nSeal ${lock.seal}. Post it somewhere public today and nobody can say you changed your picks.\nSaved in ${MINE}. Run "score" in this folder from tomorrow on.`)
+  say(`Locked ${tickers.join(', ')} in equal parts, bought at the next close (a lock after 1 PM New York time waits a day).\nSeal ${lock.seal}. Post it somewhere public today and nobody can say you changed your picks.\nSaved in ${MINE}. Run "score" in this folder from tomorrow on.`)
 } else if (cmd === 'score') {
   if (!existsSync(MINE)) { say(`There is no ${MINE} here. Lock some picks first.`); process.exit(1) }
   const { locks } = JSON.parse(readFileSync(MINE, 'utf8'))
   for (const l of locks) {
-    const from = new Date(Date.parse(l.locked) - 15 * 864e5).toISOString().slice(0, 10), charts = {}
-    for (const t of ['SPY', ...l.baskets[0].stocks.map(([x]) => x)]) charts[t] = await fetchChart(t.replace('.', '-'), from)
+    const from = new Date(Date.parse(l.locked) - 15 * 864e5).toISOString().slice(0, 10)
+    const charts = await getCharts(['SPY', ...l.baskets[0].stocks.map(([x]) => x)], from)
     const s = scoreLock(l, charts), n = s.dates.length, names = l.baskets[0].stocks.map(([t]) => t).join(', ')
     if (stamp(l) !== l.seal) say(`\n${names}: THE SEAL IS BROKEN. This lock was changed after it was made.`)
     else if (n < 2) say(`\n${names}: locked ${l.locked.slice(0, 10)}. The first score comes a trading day after the first close.`)
-    else { const a = s.baskets.mine.at(-1) - 1, b = s.market.at(-1) - 1; say(`\n${names}, since ${s.start}: ${pct(a)}. S&P 500: ${pct(b)}. ${a > b ? 'Ahead' : 'Behind'} by ${pct(Math.abs(a - b))} after ${n - 1} trading days.${n < 250 ? ' Far too early to mean anything.' : ''}`) }
+    else { const a = s.baskets.mine.at(-1) - 1, b = s.market.at(-1) - 1; say(`\n${names}, since ${s.start}: ${pct(a)}. S&P 500: ${pct(b)}. ${a > b ? 'Ahead' : 'Behind'} by ${pct(Math.abs(a - b))} after ${n - 1} trading days.${n < 250 ? ' Far too early to mean anything.' : ''}${Object.keys(s.gone).length ? ` No more prices for ${Object.keys(s.gone).join(', ')}, so that money waits as cash.` : ''}`) }
   }
 } else say('Commands: results, lock, score')

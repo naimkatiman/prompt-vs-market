@@ -11,16 +11,16 @@ export const variants = {
 }
 
 export const paid = (s, from, to) => s.dividends.reduce((a, [d, v]) => a + (d > from && d <= to ? v : 0), 0)
+// How many payments a year is usual for this company, from its last three years
+export const rhythm = (s, d) => Math.max(1, Math.round(s.dividends.filter(([x]) => x > shift(d, -1095) && x <= d).length / 3))
 
-// Dividends in each of the last n+1 twelve-month spans, newest first. A tiny tolerance absorbs rounding.
+// Did each of the last n years pay more than the year before? A year is four payments for a company that pays each quarter.
+// Counting payments instead of days matters: a payday that moves by a week would otherwise look like a raise or a cut.
 export function raised(s, d, years) {
-  let newer = paid(s, shift(d, -365), d)
-  if (!(newer > 0)) return false
-  for (let y = 1; y <= years; y++) {
-    const older = paid(s, shift(d, -365 * (y + 1)), shift(d, -365 * y))
-    if (!(older > 0) || newer < older * 1.001) return false
-    newer = older
-  }
+  const list = s.dividends.filter(([x]) => x <= d), n = rhythm(s, d)
+  if (list.length < n * (years + 1) || list.at(-1)[0] < shift(d, -365)) return false
+  const year = y => list.slice(list.length - n * (y + 1), list.length - n * y).reduce((a, [, v]) => a + v, 0)
+  for (let y = 0; y < years; y++) if (year(y) < year(y + 1) * 1.001) return false
   return true
 }
 
@@ -34,16 +34,23 @@ export function make(panel, months, p) {
   })
 }
 
-// Did the income hold? Share of picks that paid less in the year after they were picked, against all dividend payers.
+// Paid at least 10% less in the next year's payments than in the last year's?
+export function cut(s, d) {
+  const n = rhythm(s, d), sum = l => l.reduce((a, [, v]) => a + v, 0)
+  const last = sum(s.dividends.filter(([x]) => x <= d).slice(-n)), next = sum(s.dividends.filter(([x]) => x > d && x <= shift(d, 385)).slice(0, n))
+  return next < 0.9 * last
+}
+
+// Did the income hold? Share of picks that cut in the year after they were picked, against all dividend payers.
 export function cuts(panel, plan, poolAt, to) {
   const share = (list, i) => {
-    const d = panel.dates[i - 1], next = shift(d, 365)
+    const d = panel.dates[i - 1], next = shift(d, 385)
     const rows = list.filter(s => panel.dates[s.last] >= next && paid(s, shift(d, -365), d) > 0)
-    return [rows.filter(s => paid(s, d, next) < 0.9 * paid(s, shift(d, -365), d)).length, rows.length]
+    return [rows.filter(s => cut(s, d)).length, rows.length]
   }
   const t = { picks: [0, 0], all: [0, 0] }
   for (const p of plan) {
-    if (!p.target || shift(panel.dates[p.i], 366) > panel.dates[to]) continue
+    if (!p.target || shift(panel.dates[p.i], 386) > panel.dates[to]) continue
     if (p.sleeve !== 0 && p.i === plan[0].i) continue
     for (const [k, list] of [['picks', p.target.map(([s]) => s)], ['all', poolAt(p.i)]]) { const [a, b] = share(list, p.i); t[k][0] += a; t[k][1] += b }
   }

@@ -22,8 +22,9 @@ export function make(panel, months, p) {
       const margins = b.years('revenue', d, 3).map(r => { const o = b.years('operating', d, 4).find(x => x.end === r.end); return o ? o.value / r.value : NaN }).filter(Number.isFinite)
       const r = []
       for (let j = i - 251; j <= i; j++) r.push(Math.log(s.adj[j] / s.adj[j - 1]))
+      // A company that reports no debt has none
       return {
-        s, yieldE: net / cap, growth: b.growth('revenue', d), debt: b.debt(d) / equity, equity,
+        s, yieldE: net / cap, growth: b.growth('revenue', d), debt: s.sector === 'Financials' ? NaN : (b.debt(d) || 0) / equity, equity,
         payout: paid === 0 ? 0.5 : payout > 0 && payout <= 0.75 ? 1 : 0,
         moat: margins.length >= 2 ? median(margins) : NaN, risk: std(r),
       }
@@ -32,7 +33,9 @@ export function make(panel, months, p) {
     // Profit for the price is compared inside each sector, as the prompt asks. Below-average prices only.
     const bySector = Map.groupBy(good, x => x.s.sector)
     const cheap = good.filter(x => x.yieldE >= median(bySector.get(x.s.sector).map(y => y.yieldE)))
-    const cols = [cheap.map(x => x.yieldE), cheap.map(x => x.growth), cheap.map(x => (Number.isFinite(x.debt) ? -x.debt : NaN)), cheap.map(x => x.payout), cheap.map(x => x.moat), cheap.map(x => -x.risk)].map(ranks)
+    const cols = [cheap.map(x => x.yieldE), cheap.map(x => x.growth), cheap.map(x => -x.debt), cheap.map(x => x.payout), cheap.map(x => x.moat), cheap.map(x => -x.risk)].map(ranks)
+    // Savers' deposits aren't in a bank's reported debt, so banks and insurers get the middle mark for debt
+    cheap.forEach((x, k) => { if (Number.isNaN(x.debt)) cols[2][k] = 0.5 })
     const score = new Map(cheap.map((x, k) => [x.s, cols.reduce((a, c) => a + c[k], 0) / cols.length]))
     return { picks: top(cheap.map(x => x.s), score, p.n, p), pool: good.map(x => x.s) }
   }

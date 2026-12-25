@@ -58,10 +58,14 @@ export function research(panel, { randoms = 1000, start = START, split = SPLIT, 
         for (let c = 0; c < randoms; c++) paths.push(net(byMonth(panel, from, simulate(panel, randomPlan(made.plan, made.poolAt, random(1000 * id + c)), sim)), cost))
         const copies = paths.map(yearly).sort((a, b) => a - b)
         const worth = paths.map(g => { let v = 1; return g.map(x => (v *= x)) })
+        // Is it ahead of the usual random copy by more than its own ups and downs explain? A plain rank isn't enough: a rule that
+        // leans one way all the time, say towards calm stocks, lands far from the average copy by luck about one time in four.
+        const usual = names.map((_, m) => mean(paths.map(g => Math.log(g[m]))))
+        const versus = luck([sum.g.map((x, m) => Math.log(x) - usual[m])])[0]
         const typical = names.map((_, m) => median(worth.map(w => w[m]))) // the middle copy's worth, month by month
         const targets = made.plan.filter(p => p.target)
         Object.assign(prompts[id], {
-          copies, typical, beats: copies.filter(x => x < sum.yearly).length / copies.length,
+          copies, typical, beats: copies.filter(x => x < sum.yearly).length / copies.length, versus: versus.alone,
           facts: { ...made.facts, picks: targets.length ? median(targets.map(p => p.target.length)) : null, fewest: targets.length ? Math.min(...targets.map(p => p.target.length)) : null, pool: median(made.plan.filter(p => !p.drop && p.close === undefined).map(p => made.poolAt(p.i).length)) },
         })
         if (id === '7') prompts[id].facts.cuts = r7.cuts(panel, made.plan, made.poolAt, to)
@@ -70,8 +74,9 @@ export function research(panel, { randoms = 1000, start = START, split = SPLIT, 
     }
     log(`prompt ${id}: ${(prompts[id].variants[0].yearly * 100).toFixed(1)}% a year against ${(spySum.yearly * 100).toFixed(1)}%, ahead of ${(prompts[id].beats * 100).toFixed(0)}% of random copies`)
   }
-  const odds = luck(tries.map(t => t.lead))
-  tries.forEach((t, k) => { prompts[t.id].variants.find(v => v.name === t.name).luck = odds[k] })
+  // How often would luck alone lead by this much, or trail by this much, when this many rules were tried?
+  const odds = luck(tries.map(t => t.lead)), under = luck(tries.map(t => t.lead.map(x => -x)))
+  tries.forEach((t, k) => { prompts[t.id].variants.find(v => v.name === t.name).luck = { ...odds[k], trailing: under[k].amongAll } })
   for (const p of Object.values(prompts)) p.checks = check(p, spySum)
   const splitDay = panel.dates.findIndex(d => d >= split)
   prompts[9].facts.repeats = r9.repeats(panel, from, splitDay, to)
@@ -89,7 +94,12 @@ export function research(panel, { randoms = 1000, start = START, split = SPLIT, 
 
   // How kind is our stock list? Hold every member we have prices for, equally, against the fund that holds the real list equally.
   const everyone = simulate(panel, months.filter((_, k) => k % 3 === 0).map(i => { const l = eligible(panel, i, 1); return { i: i + 1, sleeve: 0, target: l.map(s => [s, 1 / l.length]) } }), { ...range, idle: cash, cost: 0 })
-  const covered = yearsOf(names).map(y => { const d = `${y}-07-01`; return { year: y, members: panel.members?.filter(m => isMember(m, d)).length ?? 0, priced: panel.stocks.filter(s => isMember(s, d) && panel.dates[s.first] <= d && panel.dates[s.last] >= d).length, booked: panel.stocks.filter(s => isMember(s, d) && panel.dates[s.first] <= d && panel.dates[s.last] >= d && s.books?.latest('net', d) > -Infinity).length } })
+  // How many of the real members we can see each year, on 1 July or on the last tested day if that is earlier
+  const covered = yearsOf(names).map(y => {
+    const d = `${y}-07-01` < panel.dates[to] ? `${y}-07-01` : panel.dates[to]
+    const priced = panel.stocks.filter(s => isMember(s, d) && panel.dates[s.first] <= d && panel.dates[s.last] >= d)
+    return { year: y, on: d, members: panel.members?.filter(m => isMember(m, d)).length ?? 0, priced: priced.length, booked: priced.filter(s => s.books?.latest('net', d) > -Infinity).length }
+  })
   return {
     from: panel.dates[from], to: panel.dates[to], split, cost, tries: tries.length, randoms, monthNames: names,
     market: spySum, equal: { list: yearly(byMonth(panel, from, everyone).map(m => m.growth)), fund: yearly(byMonth(panel, from, rspRun).map(m => m.growth)) },
@@ -121,23 +131,26 @@ function verdicts(panel, months, to) {
   return fifths.map(mean)
 }
 
-// The four questions every stock-picking prompt has to answer
-function check(p, spy) {
-  const v = p.variants[0]
-  const c = { ahead: v.yearly > spy.yearly, beatsRandom: p.beats >= 0.95, beyondLuck: v.luck.amongAll <= 0.05, held: v.after > spy.after }
-  return { ...c, verdict: !c.ahead ? 'behind' : Object.values(c).every(Boolean) ? 'beat' : 'unproven' }
+// The four questions every stock-picking prompt has to answer. Losing is held to the same standard as winning:
+// "lost" also has to be more than luck. A gap under half a point a year is called level.
+export const LEVEL = 0.005
+export function check(p, spy) {
+  const v = p.variants[0], gap = v.yearly - spy.yearly
+  const c = { ahead: gap > 0, beatsRandom: p.versus <= 0.05, beyondLuck: v.luck.amongAll <= 0.05, held: v.after > spy.after }
+  const verdict = Object.values(c).every(Boolean) ? 'beat' : Math.abs(gap) < LEVEL ? 'level' : c.ahead ? 'unproven' : v.luck.trailing <= 0.05 ? 'lost' : 'behind'
+  return { ...c, verdict }
 }
 
 // Small enough for the website: five decimals, and one line per month
 export function shrink(r) {
   const months = m => ({ g: m.map(x => round(x.growth)), t: m.map(x => round(x.turn, 4)) })
-  const v = x => ({ name: x.name, yearly: round(x.yearly), before: round(x.before), after: round(x.after), drop: round(x.drop, 4), traded: round(x.traded, 2), luck: x.luck && { alone: round(x.luck.alone, 4), amongAll: round(x.luck.amongAll, 4) } })
+  const v = x => ({ name: x.name, yearly: round(x.yearly), before: round(x.before), after: round(x.after), drop: round(x.drop, 4), traded: round(x.traded, 2), luck: x.luck && { alone: round(x.luck.alone, 4), amongAll: round(x.luck.amongAll, 4), trailing: round(x.luck.trailing, 4), needed: round(x.luck.needed, 4) } })
   const deep = x => JSON.parse(JSON.stringify(x, (_, y) => (typeof y === 'number' ? round(y) : y)))
   return {
     from: r.from, to: r.to, split: r.split, cost: r.cost, tries: r.tries, randoms: r.randoms, months: r.monthNames,
     market: { ...v({ ...r.market, name: 'S&P 500 fund (SPY)' }), ...months(r.market.months) },
     equal: deep(r.equal), covered: r.covered,
-    prompts: Object.fromEntries(Object.entries(r.prompts).map(([id, p]) => [id, { ...p.checks, ...v(p.variants[0]), ...months(p.variants[0].months), beats: round(p.beats, 4), copies: p.copies.map(x => round(x, 4)), typical: p.typical.map(x => round(x, 4)), facts: deep(p.facts), variants: p.variants.slice(1).map(v) }])),
+    prompts: Object.fromEntries(Object.entries(r.prompts).map(([id, p]) => [id, { ...p.checks, ...v(p.variants[0]), ...months(p.variants[0].months), beats: round(p.beats, 4), versus: round(p.versus, 4), copies: p.copies.map(x => round(x, 4)), typical: p.typical.map(x => round(x, 4)), facts: deep(p.facts), variants: p.variants.slice(1).map(v) }])),
     portfolio: Object.fromEntries(Object.entries(r.mixes).map(([k, m]) => { const w = x => ({ name: x.name, yearly: round(x.yearly), drop: round(x.drop, 4), sharpe: round(x.sharpe, 3) }); return [k, { from: m.from, plain: { ...w({ ...m.plain, name: '60% US stocks, 40% US bonds' }), ...months(m.plain.months) }, main: { ...w(m.all[0]), ...months(m.all[0].months) }, variants: m.all.slice(1).map(w), spy: w({ ...m.spy, name: 'S&P 500 fund (SPY)' }) }] })),
     risk: r.risk.map(x => ({ name: x.name, years: deep(x.years) })),
   }
@@ -158,8 +171,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log(`Dividend adjustments put right: ${panel.stocks.flatMap(s => s.repaired.filter(x => x[0] > '2011-01-01').map(([d, a, b]) => `${s.id} ${d} x${a.toFixed(2)}->x${b.toFixed(2)}`)).join(', ') || 'none'}`)
   console.log(`Undone price spikes flattened: ${spikes.map(x => x.join(':')).join(' ') || 'none'}`)
   console.log(`Big one-day moves kept: ${jumps.join(', ') || 'none'}`)
+  const saved = existsSync('data/results.json') ? JSON.parse(readFileSync('data/results.json', 'utf8')) : null
   const full = research(panel), result = shrink(full)
-  const problems = guard(result)
+  const problems = [...fresh(panel), ...guard(result, process.env.GITHUB_EVENT_NAME === 'schedule' ? saved : null)]
   if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
   const info = JSON.parse(readFileSync('data/prompts.json', 'utf8'))
   writeFileSync('data/results.json', JSON.stringify({ made: new Date().toISOString(), rules: info.rulesFixed, spikes: spikes.length, ...result }))
@@ -172,9 +186,26 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log('Saved data/results.json')
 }
 
-// Nothing is saved when the numbers can't be right.
-export function guard(r) {
+// A price list that stopped is worse than one that is missing: the rule would hold a stock that never moves.
+export function fresh(panel, today = new Date().toISOString().slice(0, 10)) {
+  const bad = [], n = panel.dates.length - 1, end = panel.dates[n]
+  if (Date.parse(today) - Date.parse(end) > 6 * 864e5) bad.push(`Prices stop at ${end}.`)
+  for (const [k, f] of Object.entries(panel.funds)) if (f.last < n - 1) bad.push(`${k} stops at ${panel.dates[f.last]}.`)
+  const late = panel.stocks.filter(s => isMember(s, end) && s.last < n - 1).map(s => s.id)
+  if (late.length > 3) bad.push(`${late.length} members have no recent price: ${late.join(' ')}`)
+  return bad
+}
+
+// Nothing is saved when the numbers can't be right. The monthly run also compares itself with the last saved result:
+// if a verdict changes or data went missing, it stops and a person has to look before anything is published.
+export function guard(r, old) {
   const bad = []
+  if (old) {
+    if (r.from !== old.from) bad.push(`The test now starts on ${r.from}, not ${old.from}.`)
+    if (r.months.length < old.months.length) bad.push('There are fewer months than last time.')
+    r.covered.forEach((c, k) => { const o = old.covered[k]; if (o && (c.priced < o.priced - 3 || c.booked < o.booked - 5)) bad.push(`${c.year}: ${c.priced} priced and ${c.booked} with accounts, last time ${o.priced} and ${o.booked}.`) })
+    for (const [id, p] of Object.entries(r.prompts)) if (p.verdict !== old.prompts[id].verdict) bad.push(`Prompt ${id} went from ${old.prompts[id].verdict} to ${p.verdict}. Check it, then start the job by hand to accept it.`)
+  }
   const recent = r.covered.at(-1)
   if (recent.priced < 0.93 * recent.members) bad.push(`Prices for only ${recent.priced} of ${recent.members} members this year.`)
   if (recent.booked < 0.85 * recent.members) bad.push(`Accounts for only ${recent.booked} of ${recent.members} members this year.`)

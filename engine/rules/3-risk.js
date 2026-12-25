@@ -8,10 +8,12 @@ export const variants = {
   main: { cap: 0.15, sectorCap: 0.3 },
   'Looser limits': { cap: 0.2, sectorCap: 0.4 },
   'Limits only, no volatility sizing': { cap: 0.15, sectorCap: 0.3, flat: true },
+  'Equal parts, no analysis at all': { equal: true },
 }
 
 // Smaller weights for jumpier stocks and for stocks that move with the rest, then a cap per stock and per sector.
 export function advise(weights, risk, together, sectors, p) {
+  if (p.equal) return weights.map(() => 1 / weights.length)
   let w = weights.map((x, k) => (p.flat ? x : 1 / (risk[k] * (1 + Math.max(0, together[k])))))
   for (let round = 0; round < 60; round++) {
     const sum = w.reduce((a, b) => a + b, 0)
@@ -46,6 +48,7 @@ export function test(panel, months, p, { count = 1000, seed = 3 } = {}) {
     if (end >= panel.dates.length) break
     const rng = random(seed + Number(panel.dates[m].slice(0, 4)))
     const pool = eligible(panel, m).filter(s => s.last >= start), rows = []
+    if (pool.length < 10) throw new Error(`Only ${pool.length} stocks on ${panel.dates[m]}`)
     for (let c = 0; c < count; c++) {
       const own = new Set()
       while (own.size < 10) own.add(pool[Math.floor(rng() * pool.length)])

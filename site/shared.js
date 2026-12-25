@@ -29,15 +29,22 @@ export function station(info, r, cost = r.cost) {
 
 export function verdict(info, r) {
   if (info.kind === 'picks') {
-    const v = r.prompts[info.id].verdict
-    return v === 'beat' ? { key: 'beat', word: 'Beat the market' } : v === 'unproven' ? { key: 'even', word: 'Ahead, but not proven' } : { key: 'lost', word: 'Lost to the market' }
+    return {
+      beat: { key: 'beat', word: 'Beat the market' },
+      unproven: { key: 'even', word: 'Ahead, but it could be luck' },
+      level: { key: 'level', word: 'No real difference' },
+      behind: { key: 'behind', word: 'Behind, but it could be luck' },
+      lost: { key: 'lost', word: 'Clearly behind the market' },
+    }[r.prompts[info.id].verdict]
   }
   if (info.kind === 'portfolio') {
     const { short, long } = r.portfolio, a = short.main.sharpe > short.plain.sharpe, b = long.main.sharpe > long.plain.sharpe
-    return a && b ? { key: 'beat', word: 'Better than a plain mix' } : a || b ? { key: 'even', word: 'No clear difference' } : { key: 'lost', word: 'No better than a plain mix' }
+    return a && b ? { key: 'beat', word: 'Better than a plain mix' } : a || b ? { key: 'level', word: 'No real difference' } : { key: 'level', word: 'No better than a plain mix' }
   }
-  const y = r.risk[0].years, good = y.filter(x => x.after > x.before).length
-  return good >= (y.length * 2) / 3 ? { key: 'beat', word: 'Did its job' } : good >= y.length / 2 ? { key: 'even', word: 'Helped in some years' } : { key: 'lost', word: 'Did not help' }
+  // Holding equal parts needs no analysis. Advice that does no better than that hasn't earned its keep.
+  const y = r.risk[0].years, equal = r.risk.at(-1).years, good = y.filter(x => x.after > x.before).length
+  const extra = middle(y.map(x => x.after)) - middle(equal.map(x => x.after))
+  return good >= (y.length * 2) / 3 ? (extra > 0.005 ? { key: 'beat', word: 'Did its job' } : { key: 'even', word: 'Helped, but so do equal parts' }) : good >= y.length / 2 ? { key: 'even', word: 'Helped in some years' } : { key: 'lost', word: 'Did not help' }
 }
 
 // A small flat scale. The page uses it in the table, and everywhere when 3D is off.

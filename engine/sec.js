@@ -101,6 +101,7 @@ async function fetchOne(cik) {
 export function sector(sic) {
   const s = Number(sic) || 0
   if (!s) return 'Unknown'
+  if (s === 7389) return 'Unknown' // "business services, other" holds card networks, shops and taxis alike
   const is = (...r) => r.some(([a, b]) => s >= a && s <= (b ?? a))
   if (is([1200, 1399], [2900, 2999], [4600, 4619], [5171, 5172], [6792])) return 'Energy'
   if (is([4900, 4999])) return 'Utilities'

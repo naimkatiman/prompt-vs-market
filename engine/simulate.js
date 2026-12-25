@@ -74,7 +74,7 @@ export function simulate(panel, plan, { from, to, idle, sleeves = 1, cost = 0.00
 // Joins daily results into months: growth before costs and the share of the account traded.
 export function byMonth(panel, from, { gross, turn }) {
   const out = []
-  let start = gross[0], t = turn[0], sumLog = 0
+  let start = gross[0], t = turn[0]
   for (let j = 1; j < gross.length; j++) {
     t += turn[j]
     const last = j === gross.length - 1 || panel.dates[from + j].slice(0, 7) !== panel.dates[from + j + 1].slice(0, 7)

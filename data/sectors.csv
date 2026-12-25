@@ -1,0 +1,504 @@
+ticker,sector
+A,Health
+AAPL,Technology
+ABBV,Health
+ABNB,Consumer
+ABT,Health
+ACGL,Financials
+ACN,Technology
+ADBE,Technology
+ADI,Technology
+ADM,Staples
+ADP,Industrials
+ADSK,Technology
+AEE,Utilities
+AEP,Utilities
+AFL,Financials
+AIG,Financials
+AIZ,Financials
+AJG,Financials
+AKAM,Technology
+ALB,Materials
+ALGN,Health
+ALL,Financials
+ALLE,Industrials
+AMAT,Technology
+AMCR,Materials
+AMD,Technology
+AME,Industrials
+AMGN,Health
+AMP,Financials
+AMT,Real estate
+AMZN,Consumer
+ANET,Technology
+AON,Financials
+AOS,Industrials
+APA,Energy
+APD,Materials
+APH,Technology
+APO,Financials
+APP,Media and telecom
+APTV,Consumer
+ARES,Financials
+ATO,Utilities
+AVGO,Technology
+AVY,Materials
+AWK,Utilities
+AXON,Industrials
+AXP,Financials
+AZO,Consumer
+BA,Industrials
+BAC,Financials
+BALL,Materials
+BAX,Health
+BBY,Consumer
+BDX,Health
+BE,Industrials
+BEN,Financials
+BF.B,Staples
+BG,Staples
+BIIB,Health
+BKNG,Consumer
+BKR,Energy
+BLK,Financials
+BMY,Health
+BNY,Financials
+BR,Industrials
+BRK.B,Financials
+BRO,Financials
+BSX,Health
+BX,Financials
+BXP,Real estate
+C,Financials
+CAH,Health
+CARR,Industrials
+CASY,Staples
+CAT,Industrials
+CB,Financials
+CBOE,Financials
+CBRE,Real estate
+CCI,Real estate
+CCL,Consumer
+CDNS,Technology
+CDW,Technology
+CEG,Utilities
+CF,Materials
+CFG,Financials
+CHD,Staples
+CHRW,Industrials
+CHTR,Media and telecom
+CI,Health
+CIEN,Technology
+CINF,Financials
+CL,Staples
+CLX,Staples
+CMCSA,Media and telecom
+CME,Financials
+CMG,Consumer
+CMI,Industrials
+CMS,Utilities
+CNC,Health
+CNP,Utilities
+COF,Financials
+COHR,Technology
+COIN,Financials
+COO,Health
+COP,Energy
+COR,Health
+COST,Staples
+CPAY,Financials
+CPRT,Industrials
+CPT,Real estate
+CRH,Materials
+CRL,Health
+CRM,Technology
+CRWD,Technology
+CSCO,Technology
+CSGP,Real estate
+CSX,Industrials
+CTAS,Industrials
+CTSH,Technology
+CVNA,Consumer
+CVS,Health
+CVX,Energy
+D,Utilities
+DAL,Industrials
+DASH,Consumer
+DD,Industrials
+DDOG,Technology
+DE,Industrials
+DECK,Consumer
+DELL,Technology
+DG,Staples
+DGX,Health
+DHI,Consumer
+DHR,Health
+DIS,Media and telecom
+DLR,Real estate
+DLTR,Staples
+DOC,Real estate
+DOV,Industrials
+DOW,Materials
+DPZ,Consumer
+DRI,Consumer
+DTE,Utilities
+DUK,Utilities
+DVA,Health
+DVN,Energy
+DXCM,Health
+EBAY,Consumer
+ECHO,Media and telecom
+ECL,Materials
+ED,Utilities
+EFX,Industrials
+EG,Financials
+EIX,Utilities
+EL,Staples
+ELV,Health
+EME,Industrials
+EMR,Industrials
+EOG,Energy
+EQIX,Real estate
+EQT,Energy
+ERIE,Financials
+ES,Utilities
+ESS,Real estate
+ETN,Industrials
+ETR,Utilities
+EVRG,Utilities
+EW,Health
+EXC,Utilities
+EXE,Energy
+EXPD,Industrials
+EXPE,Consumer
+EXR,Real estate
+F,Consumer
+FANG,Energy
+FAST,Industrials
+FCX,Materials
+FDS,Financials
+FDX,Industrials
+FDXF,Industrials
+FE,Utilities
+FERG,Industrials
+FFIV,Technology
+FICO,Technology
+FIS,Financials
+FISV,Financials
+FITB,Financials
+FIX,Industrials
+FLEX,Technology
+FOX,Media and telecom
+FOXA,Media and telecom
+FRT,Real estate
+FSLR,Technology
+FTNT,Technology
+FTV,Industrials
+GD,Industrials
+GDDY,Technology
+GE,Industrials
+GEHC,Health
+GEN,Technology
+GEV,Industrials
+GILD,Health
+GIS,Staples
+GL,Financials
+GLW,Technology
+GM,Consumer
+GNRC,Industrials
+GOOG,Media and telecom
+GOOGL,Media and telecom
+GPC,Consumer
+GPN,Financials
+GRMN,Consumer
+GS,Financials
+GWW,Industrials
+HAL,Energy
+HAS,Consumer
+HBAN,Financials
+HCA,Health
+HD,Consumer
+HIG,Financials
+HII,Industrials
+HLT,Consumer
+HON,Industrials
+HONA,Industrials
+HOOD,Financials
+HPE,Technology
+HPQ,Technology
+HRL,Staples
+HSIC,Health
+HST,Real estate
+HSY,Staples
+HUBB,Industrials
+HUM,Health
+HWM,Industrials
+IBKR,Financials
+IBM,Technology
+ICE,Financials
+IDXX,Health
+IEX,Industrials
+IFF,Materials
+ILMN,Health
+INCY,Health
+INTC,Technology
+INTU,Technology
+INVH,Real estate
+IP,Materials
+IQV,Health
+IR,Industrials
+IRM,Real estate
+ISRG,Health
+IT,Technology
+ITW,Industrials
+IVZ,Financials
+J,Industrials
+JBHT,Industrials
+JBL,Technology
+JCI,Industrials
+JKHY,Financials
+JNJ,Health
+JPM,Financials
+KDP,Staples
+KEY,Financials
+KEYS,Technology
+KHC,Staples
+KIM,Real estate
+KKR,Financials
+KLAC,Technology
+KMB,Staples
+KMI,Energy
+KO,Staples
+KR,Staples
+L,Financials
+LDOS,Industrials
+LEN,Consumer
+LH,Health
+LHX,Industrials
+LII,Industrials
+LIN,Materials
+LITE,Technology
+LLY,Health
+LMT,Industrials
+LNG,Energy
+LNT,Utilities
+LOW,Consumer
+LRCX,Technology
+LULU,Consumer
+LUV,Industrials
+LVS,Consumer
+LYB,Materials
+LYV,Media and telecom
+MA,Financials
+MAA,Real estate
+MAR,Consumer
+MAS,Industrials
+MCD,Consumer
+MCHP,Technology
+MCK,Health
+MCO,Financials
+MDLZ,Staples
+MDT,Health
+MET,Financials
+META,Media and telecom
+MGM,Consumer
+MKC,Staples
+MLM,Materials
+MMM,Industrials
+MNST,Staples
+MO,Staples
+MPC,Energy
+MPWR,Technology
+MRK,Health
+MRNA,Health
+MRSH,Financials
+MRVL,Technology
+MS,Financials
+MSCI,Financials
+MSFT,Technology
+MSI,Technology
+MTB,Financials
+MTD,Health
+MU,Technology
+NCLH,Consumer
+NDAQ,Financials
+NDSN,Industrials
+NEE,Utilities
+NEM,Materials
+NFLX,Media and telecom
+NI,Utilities
+NKE,Consumer
+NOC,Industrials
+NOW,Technology
+NRG,Utilities
+NSC,Industrials
+NTAP,Technology
+NTRS,Financials
+NUE,Materials
+NVDA,Technology
+NVR,Consumer
+NWS,Media and telecom
+NWSA,Media and telecom
+NXPI,Technology
+O,Real estate
+ODFL,Industrials
+OKE,Energy
+OKTA,Technology
+OMC,Media and telecom
+ON,Technology
+ORCL,Technology
+ORLY,Consumer
+OTIS,Industrials
+OXY,Energy
+P,Technology
+PANW,Technology
+PAYX,Industrials
+PCAR,Industrials
+PCG,Utilities
+PEG,Utilities
+PEP,Staples
+PFE,Health
+PFG,Financials
+PG,Staples
+PGR,Financials
+PH,Industrials
+PHM,Consumer
+PKG,Materials
+PLD,Real estate
+PLTR,Technology
+PM,Staples
+PNC,Financials
+PNR,Industrials
+PNW,Utilities
+PODD,Health
+PPG,Materials
+PPL,Utilities
+PRU,Financials
+PSA,Real estate
+PSX,Energy
+PTC,Technology
+PWR,Industrials
+PYPL,Financials
+Q,Technology
+QCOM,Technology
+RCL,Consumer
+RDDT,Media and telecom
+REG,Real estate
+REGN,Health
+RF,Financials
+RJF,Financials
+RKT,Financials
+RL,Consumer
+RMD,Health
+ROIV,Health
+ROK,Industrials
+ROL,Industrials
+ROP,Technology
+ROST,Consumer
+RSG,Industrials
+RTX,Industrials
+RVTY,Health
+SBAC,Real estate
+SBUX,Consumer
+SCHW,Financials
+SHW,Materials
+SJM,Staples
+SKYD,Media and telecom
+SLB,Energy
+SMCI,Technology
+SN,Consumer
+SNA,Industrials
+SNDK,Technology
+SNPS,Technology
+SO,Utilities
+SOLV,Health
+SPG,Real estate
+SPGI,Financials
+SRE,Utilities
+STE,Health
+STLD,Materials
+STT,Financials
+STX,Technology
+STZ,Staples
+SW,Materials
+SWK,Industrials
+SWKS,Technology
+SYF,Financials
+SYK,Health
+SYY,Staples
+T,Media and telecom
+TDG,Industrials
+TDY,Technology
+TEL,Technology
+TER,Technology
+TFC,Financials
+TGT,Staples
+TJX,Consumer
+TKO,Media and telecom
+TMO,Health
+TMUS,Media and telecom
+TPL,Energy
+TPR,Consumer
+TRGP,Energy
+TRMB,Technology
+TROW,Financials
+TRV,Financials
+TSCO,Consumer
+TSLA,Consumer
+TSN,Staples
+TT,Industrials
+TTWO,Media and telecom
+TWLO,Technology
+TXN,Technology
+TXT,Industrials
+TYL,Technology
+UAL,Industrials
+UBER,Industrials
+UDR,Real estate
+UHS,Health
+ULTA,Consumer
+UNH,Health
+UNP,Industrials
+UPS,Industrials
+URI,Industrials
+USB,Financials
+V,Financials
+VEEV,Health
+VICI,Real estate
+VLO,Energy
+VLTO,Industrials
+VMC,Materials
+VMRK,Real estate
+VRSK,Industrials
+VRSN,Technology
+VRT,Industrials
+VRTX,Health
+VST,Utilities
+VTR,Real estate
+VTRS,Health
+VYLR,Staples
+VZ,Media and telecom
+WAB,Industrials
+WAT,Health
+WDAY,Technology
+WDC,Technology
+WEC,Utilities
+WELL,Real estate
+WFC,Financials
+WM,Industrials
+WMB,Energy
+WMT,Staples
+WRB,Financials
+WSM,Consumer
+WST,Health
+WTW,Financials
+WY,Real estate
+WYNN,Consumer
+XEL,Utilities
+XOM,Energy
+XYL,Industrials
+XYZ,Financials
+YUM,Consumer
+ZBH,Health
+ZBRA,Technology
+ZTS,Health
