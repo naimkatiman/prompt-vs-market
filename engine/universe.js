@@ -5,26 +5,40 @@ const root = new URL('../data/', import.meta.url)
 
 export function parseCsv(text) {
   const rows = []
-  let row = [], cell = '', quoted = false
+  let row = [],
+    cell = '',
+    quoted = false
   for (let i = 0; i < text.length; i++) {
     const c = text[i]
     if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++ }
-      else if (c === '"') quoted = false
+      if (c === '"' && text[i + 1] === '"') {
+        cell += '"'
+        i++
+      } else if (c === '"') quoted = false
       else cell += c
     } else if (c === '"') quoted = true
-    else if (c === ',') { row.push(cell); cell = '' }
-    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = '' }
-    else if (c !== '\r') cell += c
+    else if (c === ',') {
+      row.push(cell)
+      cell = ''
+    } else if (c === '\n') {
+      row.push(cell)
+      rows.push(row)
+      row = []
+      cell = ''
+    } else if (c !== '\r') cell += c
   }
-  if (cell || row.length) { row.push(cell); rows.push(row) }
+  if (cell || row.length) {
+    row.push(cell)
+    rows.push(row)
+  }
   const head = rows.shift()
   return rows.filter(r => r.length === head.length).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])))
 }
 
 // Yahoo files a company's whole history under its ticker of today, so follow the renames forward.
 export function finalTicker(ticker, date, renames) {
-  let now = ticker, at = date
+  let now = ticker,
+    at = date
   for (let hop = 0; hop < 12; hop++) {
     const next = renames.find(r => r.from === now && r.date >= at)
     if (!next) return now
@@ -50,6 +64,8 @@ export function loadUniverse({ from = '2011-12-01', intervals, renames } = {}) {
 }
 
 // The usual sector of today's members (data/sectors.csv). Earlier members fall back on the regulator's industry code.
-export const SECTORS = Object.fromEntries(parseCsv(readFileSync(new URL('sectors.csv', root), 'utf8')).map(r => [r.ticker, r.sector]))
+export const SECTORS = Object.fromEntries(
+  parseCsv(readFileSync(new URL('sectors.csv', root), 'utf8')).map(r => [r.ticker, r.sector]),
+)
 
 export const isMember = (m, date) => m.spells.some(([a, b]) => a <= date && date < b)

@@ -16,7 +16,9 @@ export function simulate(panel, plan, { from, to, idle, sleeves = 1, cost = 0.00
   const books = Array.from({ length: sleeves }, () => new Map()) // stock -> value
   const cash = new Array(sleeves).fill(1 / sleeves)
   const lots = new Map()
-  let step = 0, total = 1, kept = 1
+  let step = 0,
+    total = 1,
+    kept = 1
   const grow = (s, i) => {
     if (i > s.last || i <= s.first) return 1 // delisted: the money waits at the last price
     const r = s.adj[i] / s.adj[i - 1]
@@ -31,14 +33,22 @@ export function simulate(panel, plan, { from, to, idle, sleeves = 1, cost = 0.00
       for (let k = 0; k < sleeves; k++) {
         cash[k] *= idleGrow
         total += cash[k]
-        for (const [s, v] of books[k]) { const w = v * grow(s, i); books[k].set(s, w); total += w }
+        for (const [s, v] of books[k]) {
+          const w = v * grow(s, i)
+          books[k].set(s, w)
+          total += w
+        }
       }
-      for (const lot of lots.values()) { lot.value *= grow(lot.stock, i); total += lot.value }
+      for (const lot of lots.values()) {
+        lot.value *= grow(lot.stock, i)
+        total += lot.value
+      }
     }
     while (step < plan.length && plan[step].i === i) {
       const p = plan[step++]
       if (p.target) {
-        const k = p.sleeve ?? 0, old = books[k]
+        const k = p.sleeve ?? 0,
+          old = books[k]
         let worth = cash[k]
         for (const v of old.values()) worth += v
         const next = new Map()
@@ -51,15 +61,29 @@ export function simulate(panel, plan, { from, to, idle, sleeves = 1, cost = 0.00
         for (const [s, v] of old) if (!next.has(s)) traded += v
         books[k] = next
         cash[k] = worth * (1 - used)
-      } else if (p.drop) { // sell one name out of a sleeve and leave the money waiting
-        const k = p.sleeve ?? 0, v = books[k].get(p.drop)
-        if (v) { books[k].delete(p.drop); cash[k] += v; traded += v }
+      } else if (p.drop) {
+        // sell one name out of a sleeve and leave the money waiting
+        const k = p.sleeve ?? 0,
+          v = books[k].get(p.drop)
+        if (v) {
+          books[k].delete(p.drop)
+          cash[k] += v
+          traded += v
+        }
       } else if (p.open !== undefined) {
         const v = Math.min(p.size * total, cash[0])
-        if (v > 0) { lots.set(p.open, { stock: p.stock, value: v }); cash[0] -= v; traded += v * (idleTrades ? 2 : 1) }
+        if (v > 0) {
+          lots.set(p.open, { stock: p.stock, value: v })
+          cash[0] -= v
+          traded += v * (idleTrades ? 2 : 1)
+        }
       } else {
         const lot = lots.get(p.close)
-        if (lot) { cash[0] += lot.value; traded += lot.value * (idleTrades ? 2 : 1); lots.delete(p.close) }
+        if (lot) {
+          cash[0] += lot.value
+          traded += lot.value * (idleTrades ? 2 : 1)
+          lots.delete(p.close)
+        }
       }
     }
     const j = i - from
@@ -74,11 +98,16 @@ export function simulate(panel, plan, { from, to, idle, sleeves = 1, cost = 0.00
 // Joins daily results into months: growth before costs and the share of the account traded.
 export function byMonth(panel, from, { gross, turn }) {
   const out = []
-  let start = gross[0], t = turn[0]
+  let start = gross[0],
+    t = turn[0]
   for (let j = 1; j < gross.length; j++) {
     t += turn[j]
     const last = j === gross.length - 1 || panel.dates[from + j].slice(0, 7) !== panel.dates[from + j + 1].slice(0, 7)
-    if (last) { out.push({ month: panel.dates[from + j].slice(0, 7), growth: gross[j] / start, turn: t }); start = gross[j]; t = 0 }
+    if (last) {
+      out.push({ month: panel.dates[from + j].slice(0, 7), growth: gross[j] / start, turn: t })
+      start = gross[j]
+      t = 0
+    }
   }
   return out
 }
@@ -86,21 +115,44 @@ export function byMonth(panel, from, { gross, turn }) {
 // The same plan with other stocks: same days, same sizes, same number of trades, but names drawn at random.
 // A stock the rule keeps from one step to the next stays the same random stock, so trading costs match too.
 export function randomPlan(plan, poolAt, rng) {
-  const maps = new Map(), held = new Map()
+  const maps = new Map(),
+    held = new Map()
   const draw = (pool, taken) => {
-    for (let t = 0; t < 400; t++) { const s = pool[Math.floor(rng() * pool.length)]; if (!taken.has(s)) return s }
+    for (let t = 0; t < 400; t++) {
+      const s = pool[Math.floor(rng() * pool.length)]
+      if (!taken.has(s)) return s
+    }
     return pool[Math.floor(rng() * pool.length)]
   }
   return plan.map(p => {
     if (p.target) {
-      const pool = poolAt(p.i), inPool = new Set(pool), old = maps.get(p.sleeve ?? 0) ?? new Map(), now = new Map(), taken = new Set()
-      for (const [s] of p.target) { const r = old.get(s); if (r && inPool.has(r)) { now.set(s, r); taken.add(r) } }
-      for (const [s] of p.target) if (!now.has(s)) { const r = draw(pool, taken); now.set(s, r); taken.add(r) }
+      const pool = poolAt(p.i),
+        inPool = new Set(pool),
+        old = maps.get(p.sleeve ?? 0) ?? new Map(),
+        now = new Map(),
+        taken = new Set()
+      for (const [s] of p.target) {
+        const r = old.get(s)
+        if (r && inPool.has(r)) {
+          now.set(s, r)
+          taken.add(r)
+        }
+      }
+      for (const [s] of p.target)
+        if (!now.has(s)) {
+          const r = draw(pool, taken)
+          now.set(s, r)
+          taken.add(r)
+        }
       maps.set(p.sleeve ?? 0, now)
       return { ...p, target: p.target.map(([s, w]) => [now.get(s), w]) }
     }
     if (p.drop) return { ...p, drop: maps.get(p.sleeve ?? 0)?.get(p.drop) }
-    if (p.open !== undefined) { const r = draw(poolAt(p.i), new Set(held.values())); held.set(p.open, r); return { ...p, stock: r } }
+    if (p.open !== undefined) {
+      const r = draw(poolAt(p.i), new Set(held.values()))
+      held.set(p.open, r)
+      return { ...p, stock: r }
+    }
     held.delete(p.close)
     return p
   })

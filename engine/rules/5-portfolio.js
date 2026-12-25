@@ -9,15 +9,21 @@ export const variants = {
 export const plain = { mix: { SPY: 0.6, AGG: 0.4 }, drift: Infinity }
 
 export function make(panel, months, p) {
-  const f = panel.funds, plan = [], names = Object.entries(p.mix)
+  const f = panel.funds,
+    plan = [],
+    names = Object.entries(p.mix)
   let last = -1
   months.forEach((i, m) => {
     let due = m === 0 || panel.dates[i].slice(5, 7) === '12'
     if (!due) {
-      const now = names.map(([k, w]) => (w * f[k].adj[i]) / f[k].adj[last]), sum = now.reduce((a, b) => a + b, 0)
+      const now = names.map(([k, w]) => (w * f[k].adj[i]) / f[k].adj[last]),
+        sum = now.reduce((a, b) => a + b, 0)
       due = now.some((v, k) => Math.abs(v / sum - names[k][1]) > p.drift)
     }
-    if (due) { plan.push({ i: i + 1, sleeve: 0, target: names.map(([k, w]) => [f[k], w]) }); last = i + 1 }
+    if (due) {
+      plan.push({ i: i + 1, sleeve: 0, target: names.map(([k, w]) => [f[k], w]) })
+      last = i + 1
+    }
   })
   return { plan, sleeves: 1, poolAt: () => [] }
 }

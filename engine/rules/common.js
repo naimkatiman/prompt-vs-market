@@ -3,7 +3,8 @@ import { eligible } from '../panel.js'
 // For picks meant to be held about a year: a quarter of the money is picked again each quarter, so the result
 // doesn't hang on one lucky date. `choose(i)` picks from prices and filings up to day i. The trade is a day later.
 export function yearlyInQuarters(panel, months, choose, { sleeves = 4 } = {}) {
-  const plan = [], pools = new Map()
+  const plan = [],
+    pools = new Map()
   months.forEach((i, m) => {
     if (m % (12 / sleeves) !== 0 && m !== 0) return
     const turnOf = (m / (12 / sleeves)) % sleeves
