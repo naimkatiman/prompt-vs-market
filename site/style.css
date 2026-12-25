@@ -47,13 +47,14 @@ main { position: relative; z-index: 1; pointer-events: none }
 main .lead, main .card, main .wide { pointer-events: auto }
 section { position: relative }
 .hero { min-height: 78svh; display: flex; align-items: center; padding: 110px clamp(20px, 5vw, 72px) clamp(28px, 7vh, 72px) }
-.lead { max-width: 620px }
+.lead { max-width: min(620px, 52vw) }
 .is3d .hero { min-height: 100svh }
 .is3d .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13, 21, 32, .9) 30%, transparent 62%); z-index: -1 }
 .intro { font-size: 1.1rem; color: var(--ink); margin-top: 20px; max-width: 58ch }
 .key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 18px 0 26px; color: var(--soft); font-size: .97rem }
 .k::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; background: var(--brass) }
 .k.other::before { background: var(--steel) }
+html:not(.is3d) .coin { display: none }
 .go { display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 10px; background: var(--brass-lit); color: #1c1407; font-weight: 650; text-decoration: none; transition: transform .16s, background .16s }
 .go:hover { background: #f6cd80 }
 .go:active { transform: translateY(2px) }
@@ -72,6 +73,7 @@ section { position: relative }
 .card .big { color: var(--ink); font-size: 1.16rem; font-weight: 560; line-height: 1.4; font-variant-numeric: tabular-nums; margin-top: -8px }
 .is3d .plain { display: none }
 .plain svg { width: 190px; height: auto }
+.hero .plain { flex: 1; text-align: center } .hero .plain svg { width: min(440px, 80%) }
 .race { position: relative; height: 192px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
 .race svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
 .race .grid { stroke: var(--line); stroke-width: 1 }
@@ -142,7 +144,7 @@ footer a { display: inline-block; padding: 4px 0 }
 footer { position: relative; z-index: 1; background: var(--night); color: var(--soft); font-size: .92rem; padding: 26px clamp(20px, 5vw, 72px) 44px; border-top: 1px solid var(--line) }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  h1 { font-size: 2.1rem } .is3d .hero { padding-block: 64px 16px } .lead { max-width: 54% } .key { display: none } .intro { font-size: .98rem; margin: 10px 0 14px } #tags b { font-size: 1.1rem }
+  h1 { font-size: 2.1rem } .is3d .hero { padding-block: 64px 16px } .lead { max-width: 54% } .key, .intro { display: none } .go { margin-top: 14px } #tags b { font-size: 1.1rem }
   .is3d .card { width: 48% }
 }
 @media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
@@ -153,13 +155,14 @@ footer { position: relative; z-index: 1; background: var(--night); color: var(--
   .is3d { scroll-padding-top: calc(var(--band) + 8px) }
   .is3d #stage { height: var(--band); z-index: 2; background: var(--night); box-shadow: 0 10px 24px 4px var(--night); transition: opacity .35s, visibility .35s }
   .is3d.insheet #stage { opacity: 0; visibility: hidden }
-  .wait { left: 50% }
+  .wait { left: 50% } .lead { max-width: 620px }
   #tags b { font-size: 1.15rem } #tags .when, #tags i { font-size: .82rem }
   .is3d .hero { min-height: 0; padding-top: calc(var(--band) + 18px); padding-bottom: 48px }
   .is3d .hero::before { display: none }
   .is3d .station { min-height: 0; padding: 0 10px 18svh }
   .is3d .sheet { scroll-margin-top: calc(0px - var(--band) + 50px) }
   h1 { font-size: clamp(1.9rem, 7.6vw, 3rem) } .intro { font-size: 1.02rem; margin-top: 12px } .key { margin: 12px 0 18px; gap: 3px 18px; font-size: .92rem }
+  .hero .plain { display: none }
   .is3d .station.left, .is3d .station.right { justify-content: center }
   .is3d .card { width: min(100%, 620px); background: var(--card) }
   .race { height: 176px }

@@ -98,7 +98,7 @@ const stations = all.map(({ info, s, v }) => {
 <p>${a.more}</p>
 ${info.id === 4 ? `${dial('cost4')}<p class="at" role="status"></p>` : ''}
 <div class="race" data-race="${info.id}"><svg viewBox="0 0 400 192" aria-hidden="true">${still.pic}</svg></div>
-${info.id === 1 ? '<p class="hint">Drag along the chart. The coins and the scale follow.</p>' : info.worst || info.kind === 'risk' ? '<p class="hint">Each point is $10,000 at the worst moment of that year. Here one coin is $100.</p>' : ''}
+${info.id === 1 ? '<p class="hint">Drag along the chart, and the scale follows.</p>' : info.worst || info.kind === 'risk' ? '<p class="hint">Each point is $10,000 at the worst moment of that year. Here one coin is $100.</p>' : ''}
 ${chain('How we tested it', false, `<p><b>What the prompt asks.</b> ${esc(info.asks)}</p><p><b>Our rule.</b> ${esc(info.rule)}</p>${a.deep ? `<p><b>Also.</b> ${a.deep}</p>` : ''}${picks ? `<ul class="checks">${tick(p.held, `Ahead since ${r.split.slice(0, 4)}`, `Behind since ${r.split.slice(0, 4)}`)}${tick(p.beatsRandom, 'Better than random picks, by more than luck', p.beats >= 0.95 ? 'Ahead of most random picks, but a rule that always leans one way often gets there by luck' : 'Not better than random picks')}${tick(p.beyondLuck, 'Too far ahead to be luck', p.ahead ? 'The lead could be luck' : p.verdict === 'lost' ? 'Too far behind to be bad luck' : 'The gap could be bad luck')}</ul>${luckBars(p)}<p>${versions(p)} ${needs(p)}</p>` : ''}${covers(info.covers)}`)}
 </div></section>`
 }).join('\n')
@@ -115,7 +115,7 @@ const rows = all.map(({ info, s, v }) => `<tr data-row="${info.id}"><th scope="r
 const kind = (r.equal.list - r.equal.fund) * 100
 
 const html = readFileSync('site/index.html', 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => ({
-  headline, stations, rows, repo: REPO, site: SITE,
+  headline, heroScale: flatScale(tilt(all[0].s.mine.at(-1), all[0].s.market.at(-1))), stations, rows, repo: REPO, site: SITE,
   summary: `People share prompts that tell an AI to act like a Wall Street analyst. We turned nine of them into fixed rules and gave each $10,000 of play money in ${r.months[0].slice(0, 4)}. ${tally()}`,
   end: money(all[0].s.market.at(-1)), dial: dial('cost'), result: tally(),
   sample: real ? '' : '<p class="sample"><b>Made-up numbers.</b> This copy shows invented prices until the first real run.</p>',

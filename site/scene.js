@@ -185,11 +185,11 @@ export function hall(canvas, { calm = false, full = false, onLand, onFrame } = {
   // The first view: scale 1 in full, tipped by its result, with the hall and its light behind it
   const heroWide = { p: [0.55, 1.95, 5.5], t: [1.8, 1.42, 0], s: 0 }, heroTall = { p: [0.75, 1.9, 5.1], t: [1.95, 1.4, 0], s: 0 }
   views[0] = heroWide
-  let place = 0, shown = 0, orbit = 0, orbitWant = 0, lean = [0, 0], leanWant = [0, 0], shift = [0, 0], shiftWant = [0, 0], W = 1, H = 1
+  let place = 0, shown = 0, orbit = 0, orbitWant = 0, lean = [0, 0], leanWant = [0, 0], shift = [0, 0], shiftWant = [0, 0], room = 1, roomWant = 1, W = 1, H = 1
   const pos = new T.Vector3(), look = new T.Vector3(), tmp = new T.Vector3()
   function stand(at) {
     const a = Math.max(0, Math.min(views.length - 1, Math.floor(at))), b = Math.min(views.length - 1, a + 1), t = smooth(at - a)
-    const back = v => (v.s === undefined ? 1 : Math.max(1, 1.12 / Math.max(0.6, W / H)))
+    const back = v => (v.s === undefined ? 1 : Math.max(1, 1.08 / Math.max(0.5, (W * room) / H)))
     const mix = (k, i) => lerp(views[a][k][i], views[b][k][i], t)
     pos.set(mix('p', 0), mix('p', 1), mix('p', 2)); look.set(mix('t', 0), mix('t', 1), mix('t', 2))
     const far = lerp(back(views[a]), back(views[b]), t)
@@ -226,7 +226,7 @@ export function hall(canvas, { calm = false, full = false, onLand, onFrame } = {
     let busy = false
     const ease = 1 - Math.exp(-dt * 7)
     const near = (a, b) => { if (Math.abs(a - b) > 1e-3) busy = true; return calm ? b : a + (b - a) * ease }
-    shown = near(shown, place); orbit = near(orbit, orbitWant)
+    shown = near(shown, place); room = near(room, roomWant); orbit = near(orbit, orbitWant)
     lean = lean.map((v, i) => near(v, leanWant[i])); shift = shift.map((v, i) => near(v, shiftWant[i]))
     for (const s of scales) {
       if (calm) { s.angle = s.target; s.speed = 0; s.swing = 0 } else {
@@ -312,7 +312,8 @@ export function hall(canvas, { calm = false, full = false, onLand, onFrame } = {
     },
     orbit(x) { orbitWant = Math.max(-0.7, Math.min(0.7, x)); wake() },
     lean(x, y) { if (!calm) { leanWant = [x, y]; wake() } },
-    shift(x, y) { shiftWant = [x, y]; wake() },
+    // How far the scale moves aside for the words, and the share of the width that is left for it
+    shift(x, share) { shiftWant = [x, 0]; roomWant = share; wake() },
     stop() { dead = true; gl.dispose() },
   }
 }
@@ -350,7 +351,7 @@ function plate(n) {
   const c = document.createElement('canvas'); c.width = c.height = 128
   const g = c.getContext('2d')
   g.fillStyle = '#d9a44a'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill()
-  g.fillStyle = '#17202c'; g.font = '700 84px Bodoni, serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(n, 64, 92)
+  g.fillStyle = '#17202c'; g.font = '700 82px Hanken, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(n, 64, 93)
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace
   const m = new T.Mesh(new T.CircleGeometry(0.115, 32), new T.MeshBasicMaterial({ map: t }))
   m.position.set(0, 0.33, 0.27); m.rotation.x = -0.75

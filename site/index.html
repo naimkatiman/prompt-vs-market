@@ -35,10 +35,11 @@ try { if (!/[?&]flat\b/.test(location.search) && document.createElement('canvas'
 <div class="lead">
 <h1>{{headline}}</h1>
 <p class="intro">{{summary}}</p>
-<p class="key"><span class="k mine">Gold coins: the prompt</span><span class="k other">Silver coins: the same money in the S&amp;P 500, the biggest US companies</span><span>One coin is $1,000.</span></p>
+<p class="key"><span class="k mine">Gold: the prompt</span><span class="k other">Blue: the same money in the S&amp;P 500, the biggest US companies</span><span class="coin">One coin is $1,000.</span></p>
 <a class="go" href="#p1">Weigh the first one</a>
 {{sample}}
 </div>
+<div class="plain">{{heroScale}}</div>
 </section>
 {{stations}}
 <section class="sheet" id="all" data-stop="10" aria-labelledby="hall9">

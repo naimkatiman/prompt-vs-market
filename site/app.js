@@ -156,7 +156,7 @@ let undo = null
 async function start3d() {
   try {
     if (!root.classList.contains('is3d')) return
-    await document.fonts.load('700 40px Bodoni')
+    await document.fonts.load('700 40px Hanken')
     const { hall } = await import('./scene.js'), canvas = $('#hall')
     undo = new AbortController()
     const on = (el, name, fn, more) => el.addEventListener(name, fn, { signal: undo.signal, ...more })
@@ -201,7 +201,9 @@ function follow(canvas, on) {
     marks = stops.map(el => {
       const q = el.getBoundingClientRect(), top = q.top + scrollY, k = +el.dataset.stop
       const [y0, y1] = phone() ? [top - band - 40, top + q.height - innerHeight * 0.8] : [top + q.height / 2 - innerHeight * 0.72, top + q.height / 2 - innerHeight * 0.28]
-      return { k, y0, y1: Math.max(y0, y1), side: el.matches('.right') ? -1 : el.matches('.left') ? 1 : k === 0 ? 1.05 : 0, sheet: el.matches('.sheet') }
+      const words = el.querySelector('.lead, .card')?.getBoundingClientRect(), W = innerWidth
+      const taken = phone() || !words ? 0 : (el.matches('.right') ? W - words.left : k === 0 ? words.right * 0.82 : words.right) / W
+      return { k, y0, y1: Math.max(y0, y1), side: el.matches('.right') ? -taken : taken, sheet: el.matches('.sheet') }
     })
     marks[0].y0 = 0; marks[0].y1 = phone() ? 40 : innerHeight * 0.08
   }
@@ -220,7 +222,7 @@ function follow(canvas, on) {
     here = Math.round(at)
     if (was !== here) { if (was === 0 || here === 0) weigh(state[0]); if (state[here - 1]) weigh(state[here - 1]) }
     hall3d.go(at)
-    hall3d.shift(phone() ? 0 : side * 0.2, 0)
+    hall3d.shift(side / 2, 1 - Math.abs(side))
     if (here >= 1 && here <= 9 && Math.abs(at - here) < 0.15 && !state[here - 1].played) play(state[here - 1])
   }
   const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(place) } }
