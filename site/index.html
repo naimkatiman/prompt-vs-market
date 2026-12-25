@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompt vs Market: nine viral stock prompts on the scale</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{site}}">
+<meta property="og:title" content="Prompt vs Market"><meta property="og:description" content="{{description}}"><meta property="og:type" content="website"><meta property="og:url" content="{{site}}"><meta property="og:image" content="{{site}}og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1520">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#all">Skip to all nine results</a>
+<canvas id="hall" aria-hidden="true"></canvas>
+<header>
+<a class="name" href="#top">Prompt <i>vs</i> Market</a>
+<nav aria-label="Page"><a href="#all">All nine</a><a href="#next">Live test</a><a href="#how">Method</a></nav>
+</header>
+<main id="top">
+<section class="hero" data-stop="0">
+<div class="lead">
+<h1>{{headline}}</h1>
+<p class="intro">{{summary}}</p>
+<p class="key"><span class="k mine">Brass is the prompt</span><span class="k other">Steel is the market</span><span>The heavier side made more money.</span></p>
+<a class="go" href="#p1">Weigh the first one</a>
+{{sample}}
+</div>
+</section>
+{{stations}}
+<section class="sheet" id="all" data-stop="10" aria-labelledby="hall9">
+<div class="wide">
+<h2 id="hall9">All nine, side by side</h2>
+<p>What $10,000 became from {{from}} to {{to}}. The risk report shows ten thousand dollars at the worst moment of each year instead.</p>
+<fieldset class="dial"><legend>Cost of each trade</legend><label><input type="radio" name="cost" value="0"><span>Free</span></label><label><input type="radio" name="cost" value="0.001" checked><span>0.1%</span></label><label><input type="radio" name="cost" value="0.0025"><span>0.25%</span></label></fieldset>
+<div class="scroll"><table><thead><tr><th scope="col">Prompt</th><th scope="col">Prompt made</th><th scope="col">Opponent made</th><th scope="col">Verdict at 0.1%</th></tr></thead><tbody>{{rows}}</tbody></table></div>
+<p class="note">Prompt 3 is weighed against the same portfolio left alone, and prompt 5 against a plain mix of 60% US stocks and 40% US bonds. All others are weighed against a fund that holds the S&amp;P 500.</p>
+</div>
+</section>
+<section class="station centre" id="next" data-stop="11" aria-labelledby="hnext">
+<div class="card">
+<h2 id="hnext">The fair test of Claude itself has only just started</h2>
+<p>The results above test fixed rules, not Claude. Ask an AI today what to buy in 2015 and it already knows what happened next, so old picks prove nothing.</p>
+{{live}}
+</div>
+</section>
+<section class="sheet" id="how" data-stop="11" aria-labelledby="hhow">
+<div class="wide">
+<h2 id="hhow">How it was tested, and where it could be wrong</h2>
+<div class="columns">
+<div><h3>The rules are ours</h3><p>A prompt is not a trading rule. We wrote one rule for each, saved them on {{rules}} before the first run on real prices, and show what each rule leaves out. Another reading of the same prompt could do better or worse.</p></div>
+<div><h3>No peeking</h3><p>Each decision uses only prices and company accounts published by that day, and trades at the next day's close. A test changes all future prices and checks that no past trade moves.</p></div>
+<div><h3>Luck is counted</h3><p>We tried {{tries}} versions in total. A lead only counts as too big for luck if the best of that many worthless rules would match it less than 5% of the time. Each rule also faces {{randoms}} copies of itself that trade on the same days with random stocks.</p></div>
+<div><h3>Some dead companies are missing</h3><p>Free prices cover {{covered}} of the S&amp;P 500's members in {{coverYear}} and {{coveredNow}} now. The rest were bought or failed. Held equally, the stocks we have did {{kindness}} than a real fund that holds the full list, so read every result with that in mind.</p></div>
+<div><h3>What it leaves out</h3><p>Taxes, and the gap between the price you see and the price you get in a fast market. Sector names come from regulator codes and differ a little from the official ones.</p></div>
+<div><h3>Not advice</h3><p>This is a study of prompts. It isn't investment advice, and past results don't predict the future. No firm named in the prompts, nor Anthropic, made or approved it.</p></div>
+</div>
+<p class="links"><a class="go" href="{{repo}}">Read the code and run it yourself</a></p>
+</div>
+</section>
+</main>
+<footer><p>Prompt vs Market, by <a href="https://naimkatiman.github.io/trading/">Naim Katiman</a>. MIT licence. Index members from <a href="https://github.com/fja05680/sp500">fja05680/sp500</a>, company accounts from <a href="https://www.sec.gov/edgar">SEC EDGAR</a>. Prices are used for the sums and are not published here.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

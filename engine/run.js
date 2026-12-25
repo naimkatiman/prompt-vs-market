@@ -1,5 +1,5 @@
 // Runs all nine rules on real prices and writes data/results.json. Only results are saved, never prices.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { FUNDS } from './funds.js'
 import { loadUniverse, isMember } from './universe.js'
@@ -53,12 +53,14 @@ export function research(panel, { randoms = 1000, start = START, split = SPLIT, 
       tries.push({ id, name, lead })
       prompts[id].variants.push({ name, params, ...sum })
       if (name === 'main') {
-        const copies = []
-        for (let c = 0; c < randoms; c++) copies.push(yearly(net(byMonth(panel, from, simulate(panel, randomPlan(made.plan, made.poolAt, random(1000 * id + c)), sim)), cost)))
-        copies.sort((a, b) => a - b)
+        const paths = []
+        for (let c = 0; c < randoms; c++) paths.push(net(byMonth(panel, from, simulate(panel, randomPlan(made.plan, made.poolAt, random(1000 * id + c)), sim)), cost))
+        const copies = paths.map(yearly).sort((a, b) => a - b)
+        const worth = paths.map(g => { let v = 1; return g.map(x => (v *= x)) })
+        const typical = names.map((_, m) => median(worth.map(w => w[m]))) // the middle copy's worth, month by month
         const targets = made.plan.filter(p => p.target)
         Object.assign(prompts[id], {
-          copies, beats: copies.filter(x => x < sum.yearly).length / copies.length,
+          copies, typical, beats: copies.filter(x => x < sum.yearly).length / copies.length,
           facts: { ...made.facts, picks: targets.length ? median(targets.map(p => p.target.length)) : null, fewest: targets.length ? Math.min(...targets.map(p => p.target.length)) : null, pool: median(made.plan.filter(p => !p.drop && p.close === undefined).map(p => made.poolAt(p.i).length)) },
         })
         if (id === '7') prompts[id].facts.cuts = r7.cuts(panel, made.plan, made.poolAt, to)
@@ -134,7 +136,7 @@ export function shrink(r) {
     from: r.from, to: r.to, split: r.split, cost: r.cost, tries: r.tries, randoms: r.randoms, months: r.monthNames,
     market: { ...v({ ...r.market, name: 'S&P 500 fund (SPY)' }), ...months(r.market.months) },
     equal: deep(r.equal), covered: r.covered,
-    prompts: Object.fromEntries(Object.entries(r.prompts).map(([id, p]) => [id, { ...p.checks, ...v(p.variants[0]), ...months(p.variants[0].months), beats: round(p.beats, 4), copies: p.copies.map(x => round(x, 4)), facts: deep(p.facts), variants: p.variants.slice(1).map(v) }])),
+    prompts: Object.fromEntries(Object.entries(r.prompts).map(([id, p]) => [id, { ...p.checks, ...v(p.variants[0]), ...months(p.variants[0].months), beats: round(p.beats, 4), copies: p.copies.map(x => round(x, 4)), typical: p.typical.map(x => round(x, 4)), facts: deep(p.facts), variants: p.variants.slice(1).map(v) }])),
     portfolio: Object.fromEntries(Object.entries(r.mixes).map(([k, m]) => { const w = x => ({ name: x.name, yearly: round(x.yearly), drop: round(x.drop, 4), sharpe: round(x.sharpe, 3) }); return [k, { from: m.from, plain: { ...w({ ...m.plain, name: '60% US stocks, 40% US bonds' }), ...months(m.plain.months) }, main: { ...w(m.all[0]), ...months(m.all[0].months) }, variants: m.all.slice(1).map(w), spy: w({ ...m.spy, name: 'S&P 500 fund (SPY)' }) }] })),
     risk: r.risk.map(x => ({ name: x.name, years: deep(x.years) })),
   }
@@ -159,6 +161,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
   const info = JSON.parse(readFileSync('data/prompts.json', 'utf8'))
   writeFileSync('data/results.json', JSON.stringify({ made: new Date().toISOString(), rules: info.rulesFixed, spikes: spikes.length, ...result }))
+  // Every saved run is noted, so a rule changed after its first result can't hide
+  const runs = existsSync('data/runs.json') ? JSON.parse(readFileSync('data/runs.json', 'utf8')) : []
+  runs.push({ made: new Date().toISOString(), code: process.env.GITHUB_SHA?.slice(0, 10) ?? 'local', to: result.to, market: round(result.market.yearly, 4), prompts: Object.fromEntries(Object.entries(result.prompts).map(([id, p]) => [id, [p.verdict, round(p.yearly, 4)]])) })
+  writeFileSync('data/runs.json', '[\n' + runs.map(x => JSON.stringify(x)).join(',\n') + '\n]\n')
   console.log('Saved data/results.json')
 }
 

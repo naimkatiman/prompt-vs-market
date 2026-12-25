@@ -1,0 +1,36 @@
+# Tests all nine rules on real prices: monthly, and whenever a rule changes.
+# Prices stay on the runner. Only the results are saved, and only when every check passes.
+name: Backtest
+on:
+  schedule: [{ cron: '20 9 2 * *' }]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['engine/**', '.github/workflows/backtest.yml']
+permissions: { contents: write }
+concurrency: { group: save, cancel-in-progress: false }
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm test
+      - uses: actions/cache@v4
+        with: { path: .cache, key: "market-${{ github.run_id }}", restore-keys: market- }
+      - run: npm run members || echo "Keeping the saved member list"
+      - run: npm run download
+      - run: npm run backtest
+      - run: npm run build
+      - name: Save the results
+        run: |
+          git add data
+          git diff --cached --quiet && { echo "Nothing new."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "data: backtest results"
+          for try in 1 2 3; do git push && exit 0; git pull --rebase origin main; done
+          exit 1

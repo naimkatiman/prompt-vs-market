@@ -4,7 +4,9 @@
   "description": "Nine viral 'Wall Street' stock prompts, turned into fixed rules and weighed against the market.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test",
     "download": "node engine/download.js",
@@ -12,6 +14,19 @@
     "score": "node engine/score.js",
     "selftest": "node engine/selftest.js",
     "build": "node scripts/build.js",
-    "start": "node scripts/serve.js"
-  }
+    "start": "node scripts/serve.js",
+    "members": "node engine/members.js"
+  },
+  "bin": {
+    "prompt-vs-market": "bin/pvm.js"
+  },
+  "files": [
+    "bin",
+    "engine",
+    "data",
+    "site/shared.js",
+    "picks"
+  ],
+  "repository": "github:naimkatiman/prompt-vs-market",
+  "homepage": "https://naimkatiman.github.io/trading/prompt-vs-market/"
 }
