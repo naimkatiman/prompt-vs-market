@@ -14,6 +14,7 @@ const say = console.log
 const stamp = l => createHash('sha256').update(JSON.stringify([l.locked, l.baskets])).digest('hex').slice(0, 16)
 
 if (cmd === 'results') {
+  if (!existsSync(new URL('../data/results.json', import.meta.url))) { say('No results yet. Run: npm run download && npm run backtest'); process.exit(0) }
   const r = here('data/results.json'), { prompts } = here('data/prompts.json')
   say(`\nPrompt vs Market   $10,000 from ${r.from} to ${r.to}, after trading costs\n`)
   for (const p of prompts) { const s = station(p, r); say(`  ${p.id}  ${p.short.padEnd(24)}${money(s.mine.at(-1)).padStart(9)}  against ${money(s.market.at(-1)).padStart(9)}  ${verdict(p, r).word}`) }
