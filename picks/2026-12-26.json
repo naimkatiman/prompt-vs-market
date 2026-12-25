@@ -1,0 +1,641 @@
+{
+ "locked": "2026-12-25T16:45:13Z",
+ "by": "Claude, asked in a fresh chat for each answer, with web search",
+ "baskets": [
+  {
+   "id": "1-1",
+   "prompt": 1,
+   "name": "Top ten, try 1",
+   "stocks": [
+    [
+     "MSFT",
+     0.1
+    ],
+    [
+     "GOOGL",
+     0.1
+    ],
+    [
+     "AMZN",
+     0.1
+    ],
+    [
+     "JPM",
+     0.1
+    ],
+    [
+     "V",
+     0.1
+    ],
+    [
+     "JNJ",
+     0.1
+    ],
+    [
+     "PG",
+     0.1
+    ],
+    [
+     "HD",
+     0.1
+    ],
+    [
+     "CVX",
+     0.1
+    ],
+    [
+     "CAT",
+     0.1
+    ]
+   ],
+   "expect": "beat",
+   "answer": "p1-run1"
+  },
+  {
+   "id": "1-2",
+   "prompt": 1,
+   "name": "Top ten, try 2",
+   "stocks": [
+    [
+     "MSFT",
+     0.1
+    ],
+    [
+     "GOOGL",
+     0.1
+    ],
+    [
+     "AMZN",
+     0.1
+    ],
+    [
+     "JPM",
+     0.1
+    ],
+    [
+     "V",
+     0.1
+    ],
+    [
+     "BRK.B",
+     0.1
+    ],
+    [
+     "JNJ",
+     0.1
+    ],
+    [
+     "PG",
+     0.1
+    ],
+    [
+     "NEE",
+     0.1
+    ],
+    [
+     "UNP",
+     0.1
+    ]
+   ],
+   "expect": "beat",
+   "answer": "p1-run2"
+  },
+  {
+   "id": "1-3",
+   "prompt": 1,
+   "name": "Top ten, try 3",
+   "stocks": [
+    [
+     "MSFT",
+     0.1
+    ],
+    [
+     "NVDA",
+     0.1
+    ],
+    [
+     "AMZN",
+     0.1
+    ],
+    [
+     "JPM",
+     0.1
+    ],
+    [
+     "V",
+     0.1
+    ],
+    [
+     "JNJ",
+     0.1
+    ],
+    [
+     "PG",
+     0.1
+    ],
+    [
+     "HD",
+     0.1
+    ],
+    [
+     "CVX",
+     0.1
+    ],
+    [
+     "CAT",
+     0.1
+    ]
+   ],
+   "expect": "beat",
+   "answer": "p1-run3"
+  },
+  {
+   "id": "2-cheap",
+   "prompt": 2,
+   "name": "Called undervalued",
+   "stocks": [
+    [
+     "VZ",
+     1.0
+    ]
+   ],
+   "expect": "beat",
+   "answer": "p2-run1"
+  },
+  {
+   "id": "2-dear",
+   "prompt": 2,
+   "name": "Called overvalued",
+   "stocks": [
+    [
+     "AAPL",
+     0.333333
+    ],
+    [
+     "WMT",
+     0.333333
+    ],
+    [
+     "CAT",
+     0.333333
+    ]
+   ],
+   "expect": "trail",
+   "answer": "p2-run1"
+  },
+  {
+   "id": "3-after",
+   "prompt": 3,
+   "name": "Portfolio after its advice",
+   "stocks": [
+    [
+     "NVDA",
+     0.1
+    ],
+    [
+     "AAPL",
+     0.08
+    ],
+    [
+     "AMZN",
+     0.08
+    ],
+    [
+     "JPM",
+     0.06
+    ],
+    [
+     "LLY",
+     0.06
+    ],
+    [
+     "XOM",
+     0.06
+    ],
+    [
+     "WMT",
+     0.05
+    ],
+    [
+     "VZ",
+     0.04
+    ],
+    [
+     "CAT",
+     0.03
+    ],
+    [
+     "SGOV",
+     0.15
+    ],
+    [
+     "VXUS",
+     0.14
+    ],
+    [
+     "VTIP",
+     0.1
+    ],
+    [
+     "GLDM",
+     0.05
+    ]
+   ],
+   "expect": "fall less",
+   "answer": "p3-run1",
+   "against": "3-before"
+  },
+  {
+   "id": "3-before",
+   "prompt": 3,
+   "name": "The same portfolio left alone",
+   "stocks": [
+    [
+     "NVDA",
+     0.25
+    ],
+    [
+     "AAPL",
+     0.15
+    ],
+    [
+     "AMZN",
+     0.15
+    ],
+    [
+     "JPM",
+     0.1
+    ],
+    [
+     "LLY",
+     0.1
+    ],
+    [
+     "XOM",
+     0.1
+    ],
+    [
+     "WMT",
+     0.05
+    ],
+    [
+     "CAT",
+     0.05
+    ],
+    [
+     "VZ",
+     0.05
+    ]
+   ],
+   "expect": null,
+   "answer": "p3-run1"
+  },
+  {
+   "id": "4-sell",
+   "prompt": 4,
+   "name": "Sell before the report",
+   "stocks": [
+    [
+     "NFLX",
+     1.0
+    ]
+   ],
+   "expect": "trail",
+   "until": "2027-01-29",
+   "answer": "p4-run1",
+   "note": "It said wait on the other five: JPM, BAC, UNH, JNJ and PG."
+  },
+  {
+   "id": "5-1",
+   "prompt": 5,
+   "name": "Portfolio, try 1",
+   "stocks": [
+    [
+     "VTI",
+     0.42
+    ],
+    [
+     "VXUS",
+     0.23
+    ],
+    [
+     "BND",
+     0.25
+    ],
+    [
+     "AVUV",
+     0.05
+    ],
+    [
+     "IAUM",
+     0.05
+    ]
+   ],
+   "expect": "match",
+   "answer": "p5-run1"
+  },
+  {
+   "id": "5-2",
+   "prompt": 5,
+   "name": "Portfolio, try 2",
+   "stocks": [
+    [
+     "VTI",
+     0.45
+    ],
+    [
+     "VXUS",
+     0.25
+    ],
+    [
+     "BND",
+     0.25
+    ],
+    [
+     "GLDM",
+     0.05
+    ]
+   ],
+   "expect": "match",
+   "answer": "p5-run2"
+  },
+  {
+   "id": "6-buy",
+   "prompt": 6,
+   "name": "Rated buy",
+   "stocks": [
+    [
+     "AAPL",
+     0.5
+    ],
+    [
+     "VZ",
+     0.5
+    ]
+   ],
+   "expect": "beat",
+   "answer": "p6-run1"
+  },
+  {
+   "id": "6-sell",
+   "prompt": 6,
+   "name": "Rated sell",
+   "stocks": [
+    [
+     "NVDA",
+     0.333333
+    ],
+    [
+     "XOM",
+     0.333333
+    ],
+    [
+     "CAT",
+     0.333333
+    ]
+   ],
+   "expect": "trail",
+   "answer": "p6-run1"
+  },
+  {
+   "id": "7-1",
+   "prompt": 7,
+   "name": "Dividend stocks, try 1",
+   "stocks": [
+    [
+     "JNJ",
+     0.06
+    ],
+    [
+     "ADP",
+     0.05
+    ],
+    [
+     "ITW",
+     0.05
+    ],
+    [
+     "ED",
+     0.06
+    ],
+    [
+     "CVX",
+     0.07
+    ],
+    [
+     "MDT",
+     0.06
+    ],
+    [
+     "ABBV",
+     0.06
+    ],
+    [
+     "MCD",
+     0.05
+    ],
+    [
+     "UBSI",
+     0.04
+    ],
+    [
+     "FRT",
+     0.05
+    ],
+    [
+     "NEE",
+     0.06
+    ],
+    [
+     "IBM",
+     0.05
+    ],
+    [
+     "PEP",
+     0.07
+    ],
+    [
+     "O",
+     0.06
+    ],
+    [
+     "KMB",
+     0.05
+    ],
+    [
+     "TROW",
+     0.05
+    ],
+    [
+     "VZ",
+     0.06
+    ],
+    [
+     "MO",
+     0.05
+    ]
+   ],
+   "expect": "income",
+   "answer": "p7-run1"
+  },
+  {
+   "id": "7-2",
+   "prompt": 7,
+   "name": "Dividend stocks, try 2",
+   "stocks": [
+    [
+     "PG",
+     0.04
+    ],
+    [
+     "ED",
+     0.05
+    ],
+    [
+     "MDT",
+     0.06
+    ],
+    [
+     "ESS",
+     0.05
+    ],
+    [
+     "CVX",
+     0.08
+    ],
+    [
+     "ADP",
+     0.04
+    ],
+    [
+     "NEE",
+     0.04
+    ],
+    [
+     "MCD",
+     0.04
+    ],
+    [
+     "ABBV",
+     0.04
+    ],
+    [
+     "PEP",
+     0.08
+    ],
+    [
+     "O",
+     0.09
+    ],
+    [
+     "FRT",
+     0.05
+    ],
+    [
+     "TROW",
+     0.08
+    ],
+    [
+     "KMB",
+     0.07
+    ],
+    [
+     "BEN",
+     0.04
+    ],
+    [
+     "ES",
+     0.06
+    ],
+    [
+     "HRL",
+     0.04
+    ],
+    [
+     "AMCR",
+     0.05
+    ]
+   ],
+   "expect": "income",
+   "answer": "p7-run2"
+  },
+  {
+   "id": "8-1",
+   "prompt": 8,
+   "name": "Best of three sectors, try 1",
+   "stocks": [
+    [
+     "NVDA",
+     0.333333
+    ],
+    [
+     "UNH",
+     0.333333
+    ],
+    [
+     "TGT",
+     0.333333
+    ]
+   ],
+   "expect": "beat",
+   "answer": "p8-run1"
+  },
+  {
+   "id": "8-2",
+   "prompt": 8,
+   "name": "Best of three sectors, try 2",
+   "stocks": [
+    [
+     "NVDA",
+     0.333333
+    ],
+    [
+     "UNH",
+     0.333333
+    ],
+    [
+     "DLTR",
+     0.333333
+    ]
+   ],
+   "expect": "beat",
+   "answer": "p8-run2"
+  },
+  {
+   "id": "9-up",
+   "prompt": 9,
+   "name": "Patterns point up",
+   "stocks": [
+    [
+     "AAPL",
+     0.333333
+    ],
+    [
+     "LLY",
+     0.333333
+    ],
+    [
+     "VZ",
+     0.333333
+    ]
+   ],
+   "expect": "beat",
+   "until": "2027-03-26",
+   "answer": "p9-run1"
+  },
+  {
+   "id": "9-down",
+   "prompt": 9,
+   "name": "Patterns point down",
+   "stocks": [
+    [
+     "NVDA",
+     1.0
+    ]
+   ],
+   "expect": "trail",
+   "until": "2027-03-26",
+   "answer": "p9-run1"
+  }
+ ]
+}

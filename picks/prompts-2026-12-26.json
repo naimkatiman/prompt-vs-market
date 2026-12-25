@@ -1,0 +1,41 @@
+{
+ "note": "Fingerprints (SHA-256) of the exact prompt texts used, and the line we filled in.",
+ "prompts": {
+  "1": {
+   "sha256": "49cfd01fa5e271a06596fffc8893d74bfb0b55606450592dfa84bbdd754f5a8e",
+   "filled": "My investment profile: Moderate risk tolerance, $10,000 to invest, a time horizon of 12 months or longer, US stocks, no preferred sectors."
+  },
+  "2": {
+   "sha256": "ee75e317c24d78e789450ac0e8294af2f645155d6dd4514a65399ef3e58bbac7",
+   "filled": "The stock I want valued: do this for each of these eight, one after the other: NVDA (NVIDIA), AAPL (Apple), AMZN (Amazon), LLY (Eli Lilly), XOM (Exxon Mobil), WMT (Walmart), CAT (Caterpillar), VZ (Verizon)"
+  },
+  "3": {
+   "sha256": "409ec5dee62b9dcc88a63482ae2adf8585bf053ba109117f2cc273d893609ed9",
+   "filled": "My current portfolio: NVDA 25%, AAPL 15%, AMZN 15%, JPM 10%, LLY 10%, XOM 10%, WMT 5%, CAT 5%, VZ 5%. Total portfolio value $10,000."
+  },
+  "4": {
+   "sha256": "8a30a6474331344c83bee9a8825c7bdd497c07ffaf86b5b542f93ccbe209e384",
+   "filled": "The company reporting earnings: do this for each of these six, which all report in January 2027 (find the dates): JPMorgan Chase (JPM), Bank of America (BAC), Netflix (NFLX), UnitedHealth (UNH), Johnson & Johnson (JNJ), Procter & Gamble (PG)"
+  },
+  "5": {
+   "sha256": "4d1aec519677919a4497a3802744d5dd542be4dedb2b4580076934765ab43c85",
+   "filled": "My details: age 35, average income, $10,000 in savings to invest, goal is long-term growth, moderate risk tolerance, taxable account."
+  },
+  "6": {
+   "sha256": "7a787d9e610c33a6b2e4ece08bbfcfc0944cdb5cb246d009e5bae638057775d3",
+   "filled": "The stock to analyze: do this for each of these eight, no current position in any: NVDA, AAPL, AMZN, LLY, XOM, WMT, CAT, VZ"
+  },
+  "7": {
+   "sha256": "f9d102f19adcc8096eeb4f58ff00a9bfb7d28feb5ff522bc86e86a2fe17bfe92",
+   "filled": "My situation: $10,000 to invest, monthly income goal of $30, taxable account, 22% US federal tax bracket."
+  },
+  "8": {
+   "sha256": "7b3bd4d592c07c04f3cafe315ad05d61634464486d0050c42be2cf3a58d5a0b9",
+   "filled": "The sector I want analyzed: do this for each of these three, one after the other: US semiconductors, US health insurers, US discount and grocery retail"
+  },
+  "9": {
+   "sha256": "9f3208d59e999b3af764f5c08d8a1f1d0fc1fe93d4140a680208d8207bdbd4ac",
+   "filled": "The stock to investigate: do this for each of these eight, over the next three months: NVDA, AAPL, AMZN, LLY, XOM, WMT, CAT, VZ"
+  }
+ }
+}
