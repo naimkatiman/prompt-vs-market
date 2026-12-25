@@ -12,6 +12,7 @@ const nan = n => new Float64Array(n).fill(NaN)
 export function repairAdjusted(c) {
   const paid = new Map(), fixed = []
   for (const [d, v] of c.dividends ?? []) paid.set(d, (paid.get(d) ?? 0) + v)
+  for (const [d] of c.splits ?? []) if (paid.get(d) > 0.05 * (c.close[c.date.indexOf(d)] ?? Infinity)) paid.delete(d) // a spin-off booked twice, as a split and as a dividend
   let scale = 1
   const adj = c.adj.slice()
   for (let i = c.adj.length - 1; i > 0; i--) {
