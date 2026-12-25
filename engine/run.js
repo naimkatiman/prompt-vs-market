@@ -53,6 +53,7 @@ export function research(panel, { randoms = 1000, start = START, split = SPLIT, 
       tries.push({ id, name, lead })
       prompts[id].variants.push({ name, params, ...sum })
       if (name === 'main') {
+        prompts[id].history = made.plan.filter(p => p.target).map(p => [panel.dates[p.i], p.sleeve, p.target.map(([s]) => s.id).join(' ')])
         const paths = []
         for (let c = 0; c < randoms; c++) paths.push(net(byMonth(panel, from, simulate(panel, randomPlan(made.plan, made.poolAt, random(1000 * id + c)), sim)), cost))
         const copies = paths.map(yearly).sort((a, b) => a - b)
@@ -152,15 +153,17 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const panel = buildPanel({ universe, charts, accounts })
   panel.members = universe
   const spikes = panel.stocks.map(s => [s.id, cleanSpikes(s)]).filter(x => x[1])
-  const jumps = panel.stocks.flatMap(s => { const o = []; for (let i = Math.max(s.first + 1, panel.at.get('2012-01-03')); i <= s.last; i++) { const r = s.adj[i] / s.adj[i - 1]; if (r > 1.6 || r < 0.5) o.push(`${s.id} ${panel.dates[i]} x${r.toFixed(2)}`) } return o })
+  const jumps = panel.stocks.flatMap(s => { const o = []; for (let i = Math.max(s.first + 1, panel.at.get('2012-01-03')); i <= s.last; i++) { const r = s.adj[i] / s.adj[i - 1]; if (r > 1.6 || r < 0.5) o.push(`${s.id} ${panel.dates[i]} x${r.toFixed(2)} (price x${(s.close[i] / s.close[i - 1]).toFixed(2)}, ${s.close[i - 1].toFixed(1)} to ${s.close[i].toFixed(1)})`) } return o })
   console.log(`${panel.stocks.length} stocks with prices, ${panel.stocks.filter(s => s.books).length} with accounts, to ${panel.dates.at(-1)}`)
   console.log(`Undone price spikes flattened: ${spikes.map(x => x.join(':')).join(' ') || 'none'}`)
   console.log(`Big one-day moves kept: ${jumps.join(', ') || 'none'}`)
-  const result = shrink(research(panel))
+  const full = research(panel), result = shrink(full)
   const problems = guard(result)
   if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
   const info = JSON.parse(readFileSync('data/prompts.json', 'utf8'))
   writeFileSync('data/results.json', JSON.stringify({ made: new Date().toISOString(), rules: info.rulesFixed, spikes: spikes.length, ...result }))
+  // What each yearly or monthly rule held, so anyone can check a pick by hand
+  writeFileSync('data/picks-history.json', '{\n' + Object.entries(full.prompts).filter(([, p]) => p.history.length).map(([id, p]) => `"${id}": [\n${p.history.map(x => JSON.stringify(x)).join(',\n')}\n]`).join(',\n') + '\n}\n')
   // Every saved run is noted, so a rule changed after its first result can't hide
   const runs = existsSync('data/runs.json') ? JSON.parse(readFileSync('data/runs.json', 'utf8')) : []
   runs.push({ made: new Date().toISOString(), code: process.env.GITHUB_SHA?.slice(0, 10) ?? 'local', to: result.to, market: round(result.market.yearly, 4), prompts: Object.fromEntries(Object.entries(result.prompts).map(([id, p]) => [id, [p.verdict, round(p.yearly, 4)]])) })
