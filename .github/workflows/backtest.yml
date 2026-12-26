@@ -19,8 +19,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm test
-      - uses: actions/cache@v4
-        with: { path: .cache, key: "market-${{ github.run_id }}", restore-keys: market- }
+      # No cache here on purpose: anyone who can open a pull request could read the prices in it
       - run: npm run members || echo "Keeping the saved member list"
       - run: npm run download
       - run: node engine/diagnose.js

@@ -341,9 +341,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     for (let i = Math.max(s.first + 1, panel.at.get('2012-01-03')); i <= s.last; i++) {
       const r = s.adj[i] / s.adj[i - 1]
       if (r > 1.6 || r < 0.5)
-        o.push(
-          `${s.id} ${panel.dates[i]} x${r.toFixed(2)} (price x${(s.close[i] / s.close[i - 1]).toFixed(2)}, ${s.close[i - 1].toFixed(1)} to ${s.close[i].toFixed(1)})`,
-        )
+        o.push(`${s.id} ${panel.dates[i]} x${r.toFixed(2)} (price alone x${(s.close[i] / s.close[i - 1]).toFixed(2)})`) // never the prices themselves: logs are public
     }
     return o
   })
